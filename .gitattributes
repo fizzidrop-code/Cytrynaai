@@ -1,1 +1,4 @@
 *.bat -text
+# Nie trafia do ZIP-a z aplikacją
+.claude export-ignore
+test export-ignore

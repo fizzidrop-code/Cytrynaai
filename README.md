@@ -30,3 +30,8 @@ Bez zależności i bez budowania. `app/server.ps1` podaje pliki, okno Edge w try
 Testy: `node --test`.
 
 Czcionki Bricolage Grotesque i Figtree są na licencji OFL (pliki w `app/fonts`).
+
+## Unslop
+
+W `.claude/skills/unslop` jest skill [unslop](https://github.com/heydamir/unslop) autorstwa Damira Sokolovsky'ego
+([@heydamir](https://x.com/heydamir)), na licencji CC BY 4.0. W Claude Code uruchamia go `/unslop`.
