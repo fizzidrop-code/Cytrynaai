@@ -1,6 +1,6 @@
+import { escapeHtml, highlight } from "./highlight.js";
+
 // Mały renderer Markdown. Cały tekst modelu jest najpierw escapowany.
-export const escapeHtml = (s) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function inline(text) {
   // Dzielimy po `kodzie`, żeby gwiazdki w kodzie zostały nietknięte.
@@ -68,7 +68,7 @@ export function renderMarkdown(source) {
       i++;
       while (i < lines.length && !(lines[i].trim().startsWith(mark) && !lines[i].trim().slice(mark.length).replaceAll(mark[0], ""))) body.push(lines[i++]);
       i++;
-      html += `<figure class="code"><figcaption><span>${escapeHtml(lang || "tekst")}</span><button type="button" data-copy>Kopiuj</button></figcaption><pre><code>${escapeHtml(body.join("\n"))}</code></pre></figure>`;
+      html += `<figure class="code"><figcaption><span>${escapeHtml(lang || "tekst")}</span><button type="button" data-copy>Kopiuj</button></figcaption><pre><code>${highlight(body.join("\n"), lang)}</code></pre></figure>`;
     } else if ((m = line.match(HEADING))) {
       const level = Math.min(m[1].length + 1, 4);
       html += `<h${level}>${inline(m[2])}</h${level}>`;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { highlight } from "../app/highlight.js";
 import { renderMarkdown } from "../app/markdown.js";
 import { hasModel, readLines } from "../app/ollama.js";
 
@@ -20,7 +21,7 @@ test("formatowanie", () => {
 });
 
 test("niedomknięty blok kodu działa w trakcie pisania", () => {
-  assert.match(renderMarkdown("Oto:\n```python\nprint(1)"), /<span>python<\/span>.*<code>print\(1\)<\/code>/);
+  assert.match(renderMarkdown("Oto:\n```python\nprint(1)"), /<span>python<\/span>.*<code>.*print.*<\/code><\/pre><\/figure>$/);
 });
 
 test("każdy początek odpowiedzi da się narysować", () => {
@@ -44,4 +45,16 @@ test("wykrywanie modeli", () => {
 
 test("skrypty Windows są w ASCII", () => {
   for (const f of ["app/server.ps1", "Yuzu.bat"]) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), "latin1"), /^[\x00-\x7f]*$/);
+});
+
+test("kolorowanie kodu niczego nie gubi i zawsze escapuje", () => {
+  const samples = ['# "x" <b>\nprint("a<b", 1.5)', "const a = `x${1}`; // <i>\nfoo(a)", "SELECT * FROM t -- <b>", '<a href="x">it\'s</a><!-- <b> -->', "a { color: #fff; margin: 4px }", '"""niedomknięte <b>'];
+  const plain = (html) => html.replace(/<\/?span[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  for (const code of samples)
+    for (const lang of ["python", "js", "sql", "html", "css", "nieznany", ""]) {
+      const html = highlight(code, lang);
+      assert.equal(plain(html), code);
+      assert.doesNotMatch(html, /<(?!\/?span)/);
+    }
+  assert.match(highlight("if x: # tak", "python"), /t-keyword">if<.*t-comment"># tak</);
 });

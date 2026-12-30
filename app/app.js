@@ -1,5 +1,7 @@
 import { renderMarkdown } from "./markdown.js";
+import { icon } from "./icons.js";
 import { chat as askModel, hasModel, installedModels } from "./ollama.js";
+import { previewChat } from "./preview.js";
 
 const config = window.YUZU;
 const $ = (id) => document.getElementById(id);
@@ -37,6 +39,8 @@ let chats = load();
 let current = fresh("chat");
 let running = null; // { chat, reply, abort }
 let saveFailed = false;
+// Bez połączenia Yuzu pokazuje przykładowe odpowiedzi.
+let connected = localStorage.getItem("yuzu.connected") === "yes";
 
 function save() {
   try {
@@ -50,61 +54,125 @@ function save() {
 // --- Rysowanie ---
 const mode = () => config.modes[current.mode];
 
-function drawFrame() {
-  document.body.dataset.mode = current.mode;
-  $("input").placeholder = mode().placeholder;
-  for (const b of $("modes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === current.mode));
-  $("send").textContent = running ? "Zatrzymaj" : "Wyślij";
-  $("chats").replaceChildren(
-    ...[...chats].sort((a, b) => b.updated - a.updated).map((c) => {
-      const open = el("button", { type: "button", className: "open", textContent: c.title });
-      if (c.id === current.id) open.setAttribute("aria-current", "true");
-      open.onclick = () => show(c);
-      const remove = el("button", { type: "button", className: "remove", textContent: "Usuń" });
-      remove.setAttribute("aria-label", `Usuń rozmowę: ${c.title}`);
-      remove.onclick = () => removeChat(c);
-      return el("li", {}, open, remove);
-    }),
-  );
+function iconButton(name, label, onclick) {
+  const b = el("button", { type: "button", className: "icon-button", title: label, innerHTML: icon(name), onclick });
+  b.setAttribute("aria-label", label);
+  return b;
 }
 
+const DAY = 86_400_000;
+function groupOf(time) {
+  const today = new Date().setHours(0, 0, 0, 0);
+  if (time >= today) return "Dzisiaj";
+  if (time >= today - DAY) return "Wczoraj";
+  if (time >= today - 7 * DAY) return "Ostatnie 7 dni";
+  return "Starsze";
+}
+
+function chatRow(c) {
+  const open = el("button", { type: "button", className: "open", textContent: c.title, title: c.title, onclick: () => show(c) });
+  if (c === current) open.setAttribute("aria-current", "true");
+  const row = el("li", {}, open);
+  row.append(
+    iconButton("edit", `Zmień nazwę: ${c.title}`, () => renameChat(c, row)),
+    iconButton("trash", `Usuń: ${c.title}`, () => removeChat(c)),
+  );
+  return row;
+}
+
+function drawChats() {
+  const query = $("search").value.trim().toLowerCase();
+  const found = chats
+    .filter((c) => !query || c.title.toLowerCase().includes(query) || c.messages.some((m) => m.content.toLowerCase().includes(query)))
+    .sort((a, b) => b.updated - a.updated);
+  const groups = new Map();
+  for (const c of found) {
+    const name = groupOf(c.updated);
+    if (!groups.has(name)) groups.set(name, el("ul"));
+    groups.get(name).append(chatRow(c));
+  }
+  $("chats").replaceChildren(...[...groups].flatMap(([name, list]) => [el("h2", { textContent: name }), list]));
+  if (!found.length) $("chats").append(el("p", { textContent: query ? "Nie ma takiej rozmowy." : "Tu pojawią się Twoje rozmowy. Zostają na tym komputerze." }));
+}
+
+function drawFrame() {
+  const busy = running?.chat === current;
+  document.body.dataset.mode = current.mode;
+  document.body.classList.toggle("empty", !current.messages.length);
+  $("title").textContent = current.title;
+  $("preview").hidden = connected;
+  $("connect").disabled = Boolean(running);
+  $("greeting").textContent = mode().greeting;
+  $("input").placeholder = mode().placeholder;
+  for (const b of $("modes").children) {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === current.mode));
+    b.disabled = busy;
+  }
+  const label = running ? "Zatrzymaj odpowiedź" : "Wyślij";
+  $("send").innerHTML = icon(running ? "stop" : "send");
+  $("send").title = label;
+  $("send").setAttribute("aria-label", label);
+  $("send").classList.toggle("stop", Boolean(running));
+  updateSend();
+  $("ideas").replaceChildren(
+    ...(current.messages.length ? [] : mode().ideas).map((text) => el("li", {}, el("button", { type: "button", textContent: text, onclick: () => send(text) }))),
+  );
+  drawChats();
+}
+
+const updateSend = () => ($("send").disabled = !running && !$("input").value.trim());
+
 function fillReply(node, message) {
-  const active = running?.reply === message;
-  if (message.content) node.innerHTML = renderMarkdown(message.content);
-  else if (active) node.innerHTML = `<div class="thinking">${slice()}<span>Yuzu myśli</span></div>`;
-  else node.replaceChildren();
-  if (message.note) node.append(el("p", { className: "note", textContent: message.note }));
+  const live = running?.reply === message;
+  const text = el("div", { className: live ? "text live" : "text" });
+  if (message.content) text.innerHTML = renderMarkdown(message.content);
+  else if (live) text.innerHTML = `<div class="thinking">${slice()}<span>Yuzu myśli</span></div>`;
+  if (message.note) text.append(el("p", { className: "note", textContent: message.note }));
+  node.replaceChildren(text);
+  if (live) return;
+  const actions = el("div", { className: "message-actions" });
+  if (message.content) actions.append(iconButton("copy", "Kopiuj odpowiedź", (e) => copyText(message.content, e.currentTarget)));
+  if (message === current.messages.at(-1)) actions.append(iconButton("again", "Odpowiedz jeszcze raz", () => retry()));
+  node.append(actions);
 }
 
 function messageNode(message) {
   const mine = message.role === "user";
   const node = el("article", { className: mine ? "mine" : "reply" });
   node.setAttribute("aria-label", mine ? "Ty" : config.name);
-  if (mine) node.textContent = message.content;
-  else fillReply(node, message);
+  if (mine) {
+    node.append(
+      el("div", { className: "bubble", textContent: message.content }),
+      el(
+        "div",
+        { className: "message-actions" },
+        iconButton("copy", "Kopiuj wiadomość", (e) => copyText(message.content, e.currentTarget)),
+        iconButton("edit", "Popraw wiadomość", () => editMessage(message, node)),
+      ),
+    );
+  } else fillReply(node, message);
   return node;
 }
 
 function drawMessages() {
-  if (current.messages.length) {
-    $("messages").className = "";
-    $("messages").replaceChildren(...current.messages.map(messageNode));
-  } else {
-    const ideas = mode().ideas.map((text) => {
-      const b = el("button", { type: "button", textContent: text });
-      b.onclick = () => send(text);
-      return el("li", {}, b);
-    });
-    const art = el("div", { className: "art" });
-    art.innerHTML = slice();
-    $("messages").className = "empty";
-    $("messages").replaceChildren(art, el("div", {}, el("h1", { textContent: mode().greeting }), el("ul", {}, ...ideas)));
-  }
+  $("messages").replaceChildren(...current.messages.map(messageNode));
   toBottom();
 }
 
-const toBottom = () => ($("scroll").scrollTop = $("scroll").scrollHeight);
-const nearBottom = () => $("scroll").scrollHeight - $("scroll").scrollTop - $("scroll").clientHeight < 80;
+const scroller = $("scroll");
+const toBottom = () => {
+  scroller.scrollTop = scroller.scrollHeight;
+  updateToBottom();
+};
+const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+const updateToBottom = () => ($("to-bottom").hidden = !current.messages.length || nearBottom());
+
+function drawReply() {
+  const stick = nearBottom();
+  fillReply($("messages").lastElementChild, current.messages.at(-1));
+  if (stick) toBottom();
+  else updateToBottom();
+}
 
 let queued = false;
 function drawReplySoon() {
@@ -112,10 +180,7 @@ function drawReplySoon() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    if (running?.chat !== current) return;
-    const stick = nearBottom();
-    fillReply($("messages").lastElementChild, running.reply);
-    if (stick) toBottom();
+    if (running?.chat === current) drawReply();
   });
 }
 
@@ -124,59 +189,142 @@ function notice(text, command) {
   $("notice").replaceChildren();
   if (!text) return;
   $("notice").append(el("p", { textContent: text }));
-  if (command) {
-    const copy = el("button", { type: "button", textContent: "Kopiuj" });
-    copy.onclick = () => copyText(command, copy);
-    $("notice").append(el("div", { className: "command" }, el("code", { textContent: command }), copy));
-  }
+  if (command)
+    $("notice").append(el("div", { className: "command" }, el("code", { textContent: command }), iconButton("copy", "Kopiuj polecenie", (e) => copyText(command, e.currentTarget))));
+}
+
+function setConnected(value) {
+  if (running) return;
+  connected = value;
+  localStorage.setItem("yuzu.connected", value ? "yes" : "no");
+  drawFrame();
+  checkModel();
+  $("input").focus();
 }
 
 async function checkModel() {
-  if (saveFailed) return notice("Pamięć przeglądarki jest pełna. Usuń starsze rozmowy, żeby zapisywać nowe.");
+  if (saveFailed) return notice("Pamięć aplikacji jest pełna. Usuń starsze rozmowy, żeby zapisywać nowe.");
+  if (!connected) return notice("");
   const wanted = mode().model;
   try {
     const names = await installedModels(config.ollama);
-    if (wanted !== mode().model) return;
+    if (wanted !== mode().model || !connected) return;
     if (hasModel(names, wanted)) notice("");
     else notice(`Tryb ${mode().label} potrzebuje modelu ${wanted}. Pobierz go w PowerShellu i wróć tutaj:`, `ollama pull ${wanted}`);
   } catch {
+    if (!connected) return;
     notice("Ollama nie odpowiada. Uruchom ją z menu Start i wróć tutaj.");
+    $("notice").append(el("button", { type: "button", className: "link", textContent: "Wróć do podglądu", onclick: () => setConnected(false) }));
   }
 }
 
-// --- Działania ---
+// --- Rozmowy ---
 function show(chat) {
   current = chat;
-  closeMenu();
+  if (narrow.matches) setSidebar(false);
   drawFrame();
   drawMessages();
   checkModel();
   $("input").focus();
 }
 
-function removeChat(chat) {
-  if (!confirm(`Usunąć rozmowę „${chat.title}”? Nie da się jej przywrócić.`)) return;
-  if (running?.chat === chat) running.abort.abort();
-  chats = chats.filter((c) => c !== chat);
-  save();
-  if (chat === current) show(fresh(chat.mode));
-  else {
+function renameChat(chat, row) {
+  const input = el("input", { className: "rename", value: chat.title, maxLength: 80 });
+  input.setAttribute("aria-label", "Nowa nazwa rozmowy");
+  let finished = false;
+  const finish = (keep) => {
+    if (finished) return;
+    finished = true;
+    if (keep && input.value.trim()) {
+      chat.title = input.value.trim();
+      save();
+    }
     drawFrame();
-    checkModel();
-  }
+  };
+  input.onblur = () => finish(true);
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") finish(true);
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      finish(false);
+    }
+  };
+  row.replaceChildren(input);
+  input.select();
 }
 
-async function send(text) {
+function removeChat(chat) {
+  const dialog = $("confirm");
+  $("confirm-text").textContent = `„${chat.title}” zniknie na zawsze.`;
+  dialog.returnValue = "";
+  dialog.onclose = () => {
+    if (dialog.returnValue !== "delete") return;
+    if (running?.chat === chat) running.abort.abort();
+    chats = chats.filter((c) => c !== chat);
+    save();
+    if (chat === current) show(fresh(chat.mode));
+    else {
+      drawFrame();
+      checkModel();
+    }
+  };
+  dialog.showModal();
+}
+
+// --- Wiadomości ---
+function send(text) {
   text = text.trim();
   if (!text || running) return;
-  const chat = current;
-  if (!chats.includes(chat)) {
-    chat.title = text.replace(/\s+/g, " ").slice(0, 60);
-    chats.push(chat);
+  if (!chats.includes(current)) {
+    current.title = text.replace(/\s+/g, " ").slice(0, 60);
+    chats.push(current);
   }
-  chat.messages.push({ role: "user", content: text });
-  const history = chat.messages.filter((m) => m.content);
+  current.messages.push({ role: "user", content: text });
+  answer(current);
+}
+
+function retry() {
+  if (running) return;
+  current.messages.pop();
+  answer(current);
+}
+
+function editMessage(message, node) {
+  if (running) return;
+  const input = el("textarea", { value: message.content });
+  input.setAttribute("aria-label", "Popraw wiadomość");
+  const cancel = () => node.replaceWith(messageNode(message));
+  const submit = () => {
+    const text = input.value.trim();
+    if (!text || running) return;
+    current.messages.splice(current.messages.indexOf(message));
+    send(text);
+  };
+  const form = el(
+    "div",
+    { className: "edit" },
+    input,
+    el("p", { textContent: "Wysłanie zastąpi dalszą część rozmowy." }),
+    el("div", { className: "actions" }, el("button", { type: "button", textContent: "Anuluj", onclick: cancel }), el("button", { type: "button", className: "primary", textContent: "Wyślij", onclick: submit })),
+  );
+  input.onkeydown = (e) => {
+    if (e.key === "Escape") cancel();
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  };
+  input.oninput = () => grow(input, 320);
+  node.replaceChildren(form);
+  grow(input, 320);
+  input.focus();
+}
+
+async function answer(chat) {
+  // Przykładowe odpowiedzi nie trafiają do prawdziwego modelu.
+  const history = chat.messages.filter((m) => m.content && !m.sample);
   const reply = { role: "assistant", content: "" };
+  if (!connected) reply.sample = true;
   chat.messages.push(reply);
   chat.updated = Date.now();
   const run = (running = { chat, reply, abort: new AbortController() });
@@ -184,80 +332,109 @@ async function send(text) {
   drawFrame();
   drawMessages();
   try {
-    for await (const piece of askModel(config.ollama, { mode: config.modes[chat.mode], memory: config.memory, messages: history, signal: run.abort.signal })) {
+    const { signal } = run.abort;
+    const pieces = connected
+      ? askModel(config.ollama, { mode: config.modes[chat.mode], memory: config.memory, messages: history, signal })
+      : previewChat(chat.mode, signal);
+    for await (const piece of pieces) {
       reply.content += piece;
       drawReplySoon();
     }
     if (!reply.content) reply.note = "Model nic nie odpowiedział. Spróbuj zapytać inaczej.";
   } catch (error) {
     if (run.abort.signal.aborted) reply.note = "Zatrzymano.";
-    else if (error instanceof TypeError) reply.note = "Połączenie z Ollamą się urwało. Sprawdź, czy działa, i wyślij wiadomość jeszcze raz.";
+    else if (error instanceof TypeError) reply.note = "Połączenie z Ollamą się urwało. Sprawdź, czy działa, i spróbuj jeszcze raz.";
     else reply.note = `Ollama zgłosiła błąd: ${error.message}`;
   }
   running = null;
   save();
   drawFrame();
-  if (chat === current) {
-    const stick = nearBottom();
-    fillReply($("messages").lastElementChild, reply);
-    if (stick) toBottom();
-  }
+  if (chat === current) drawReply();
   checkModel();
 }
 
 async function copyText(text, button) {
+  const before = button.innerHTML;
+  if (button.dataset.done) return;
+  button.dataset.done = "1";
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = "Skopiowano";
+    button.innerHTML = button.classList.contains("icon-button") ? icon("check") : "Skopiowano";
   } catch {
-    button.textContent = "Zaznacz i skopiuj ręcznie";
+    notice("Nie udało się skopiować. Zaznacz tekst i naciśnij Ctrl+C.");
   }
-  setTimeout(() => (button.textContent = "Kopiuj"), 1500);
+  setTimeout(() => {
+    button.innerHTML = before;
+    delete button.dataset.done;
+  }, 1500);
 }
 
-function closeMenu() {
-  document.body.classList.remove("menu-open");
-  $("menu").setAttribute("aria-expanded", "false");
+// --- Okno ---
+const narrow = matchMedia("(max-width: 760px)");
+function setSidebar(open) {
+  document.body.classList.toggle("side-open", open);
+  if (!narrow.matches) localStorage.setItem("yuzu.sidebar", open ? "open" : "closed");
 }
+const restoreSidebar = () => document.body.classList.toggle("side-open", !narrow.matches && localStorage.getItem("yuzu.sidebar") !== "closed");
 
-function resize() {
-  const input = $("input");
+function grow(input, max) {
   input.style.height = "auto";
-  input.style.height = `${Math.min(input.scrollHeight, 220)}px`;
+  input.style.height = `${Math.min(input.scrollHeight, max)}px`;
 }
 
 function submit() {
-  if (running) return;
   const text = $("input").value;
-  if (!text.trim()) return;
+  if (running || !text.trim()) return;
   $("input").value = "";
-  resize();
+  grow($("input"), 220);
   send(text);
+}
+
+function drawThemes() {
+  const names = { light: "Jasny motyw", dark: "Ciemny motyw", auto: "Motyw jak w systemie" };
+  $("themes").replaceChildren(
+    ...Object.entries(names).map(([key, label]) => {
+      const b = iconButton(key, label, () => {
+        window.YUZU_THEME.set(key);
+        drawThemes();
+        $("themes").querySelector('[aria-pressed="true"]').focus();
+      });
+      b.setAttribute("aria-pressed", String(window.YUZU_THEME.get() === key));
+      return b;
+    }),
+  );
 }
 
 // --- Start ---
 document.title = config.name;
 $("brand-name").textContent = config.name;
 $("logo").innerHTML = slice();
+$("welcome-art").innerHTML = slice();
+for (const node of document.querySelectorAll("[data-icon]")) node.innerHTML = icon(node.dataset.icon);
+for (const node of document.querySelectorAll("[data-toggle-sidebar]")) node.onclick = () => setSidebar(!document.body.classList.contains("side-open"));
 $("modes").append(
   ...Object.entries(config.modes).map(([key, m]) => {
     const b = el("button", { type: "button", textContent: m.label });
     b.dataset.mode = key;
     b.onclick = () => {
-      if (running?.chat === current) return;
       current.mode = key;
       if (current.messages.length) save();
       drawFrame();
-      if (!current.messages.length) drawMessages();
       checkModel();
+      $("input").focus();
     };
     return b;
   }),
 );
 $("new-chat").onclick = () => show(fresh(current.mode));
-$("menu").onclick = () => $("menu").setAttribute("aria-expanded", String(document.body.classList.toggle("menu-open")));
-$("shade").onclick = closeMenu;
-$("input").oninput = resize;
+$("connect").onclick = () => setConnected(true);
+$("search").oninput = drawChats;
+$("to-bottom").onclick = toBottom;
+scroller.onscroll = updateToBottom;
+$("input").oninput = () => {
+  grow($("input"), 220);
+  updateSend();
+};
 $("input").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
@@ -269,13 +446,19 @@ $("composer").onsubmit = (e) => {
   if (running) running.abort.abort();
   else submit();
 };
-$("messages").onclick = (e) => {
+$("composer").onclick = (e) => {
+  if (e.target === e.currentTarget || e.target.className === "tools") $("input").focus();
+};
+$("messages").addEventListener("click", (e) => {
   const button = e.target.closest("[data-copy]");
   if (button) copyText(button.closest("figure").querySelector("pre").textContent, button);
-};
-addEventListener("keydown", (e) => e.key === "Escape" && closeMenu());
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && narrow.matches) setSidebar(false);
+});
 addEventListener("focus", () => running || checkModel());
-// Druga karta z Yuzu coś zapisała: wczytaj jej zmiany, zamiast je nadpisać.
+narrow.addEventListener("change", restoreSidebar);
+// Drugie okno Yuzu coś zapisało: wczytaj jego zmiany, zamiast je nadpisać.
 addEventListener("storage", (e) => {
   if (e.key !== KEY || running) return;
   chats = load();
@@ -285,4 +468,6 @@ addEventListener("storage", (e) => {
   drawFrame();
   drawMessages();
 });
+restoreSidebar();
+drawThemes();
 show(current);

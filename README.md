@@ -14,6 +14,11 @@ Własne AI do rozmowy i kodu. Działa na Twoim komputerze: bez konta, opłat i k
 
 Zamknięcie okna wyłącza Yuzu. Po przeniesieniu folderu uruchom `Yuzu.bat` jeszcze raz, żeby naprawić ikonę.
 
+## Podgląd i połączenie z AI
+
+Na początku Yuzu działa w podglądzie: wszystko klikasz normalnie, ale odpowiedzi są przykładowe i nie potrzeba Ollamy.
+Przycisk **Połącz AI** u góry włącza prawdziwe modele. Yuzu zapamięta ten wybór.
+
 ## Zmiana charakteru i modeli
 
 Otwórz `yuzu.config.js` w Notatniku, zmień tekst, zapisz i odśwież Yuzu (F5). Są tam imię, charakter,
@@ -29,6 +34,7 @@ powitania, podpowiedzi, modele i długość pamięci.
 Bez zależności i bez budowania. `app/server.ps1` podaje pliki, okno Edge w trybie aplikacji łączy się prosto z Ollamą.
 Testy: `node --test`.
 
+Ikony: [Lucide](https://lucide.dev), licencja ISC (`app/LICENSE-lucide.txt`).
 Czcionki Bricolage Grotesque i Figtree są na licencji OFL (pliki w `app/fonts`).
 
 ## Unslop
