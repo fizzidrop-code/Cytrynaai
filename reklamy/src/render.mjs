@@ -12,7 +12,8 @@ const sheet = flag === "--sheet", patch = flag === "--patch"; // --patch 9.6:10.
 const dir = path.join(root, "out", sheet ? "sheet" + n : "frames" + n);
 if (!patch) fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir, { recursive: true });
-let jobs = Array.from({ length: 900 }, (_, i) => i);
+const long = { "03": 32 }[n] ?? 30; // sekundy
+let jobs = Array.from({ length: long * 30 }, (_, i) => i);
 if (patch) {
   const spans = arg.split(",").map((s) => s.split(":").map(Number));
   jobs = jobs.filter((i) => spans.some(([a, b]) => i / 30 >= a && i / 30 <= b));

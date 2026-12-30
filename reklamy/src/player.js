@@ -3,7 +3,7 @@ import { Muxer, ArrayBufferTarget } from "mp4-muxer";
 import { W, H, clamp, canvas, loadFonts } from "./kit.js";
 import { renderScore, RATE } from "./sound.js";
 
-const FPS = 30, LENGTH = 30;
+const FPS = 30;
 const ICON = {
   play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
@@ -27,7 +27,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 #seek{flex:1;min-width:60px;accent-color:#f7c613}#clock{min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid #f7c613;outline-offset:2px}`;
 
-export async function run({ title, file, build, score, loud, blur = () => 1 }) {
+export async function run({ title, file, build, score, loud, blur = () => 1, length: LENGTH = 30 }) {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
   document.title = title;
   await loadFonts();
@@ -64,6 +64,7 @@ export async function run({ title, file, build, score, loud, blur = () => 1 }) {
       for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
       return btoa(s);
     };
+    window.seconds = LENGTH;
     window.ready = true;
     return;
   }

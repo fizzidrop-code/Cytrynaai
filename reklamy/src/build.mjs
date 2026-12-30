@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
-for (const n of process.argv.slice(2).length ? process.argv.slice(2) : ["01", "02", "03"]) {
+for (const n of process.argv.slice(2).length ? process.argv.slice(2) : ["01", "02", "03", "04"]) {
   const r = await build({ entryPoints: [path.join(here, `film${n}.js`)], bundle: true, minify: true, format: "esm", write: false, target: "es2022", charset: "utf8", legalComments: "inline", loader: { ".woff2": "dataurl", ".webp": "dataurl", ".html": "text" } });
   const js = r.outputFiles[0].text.replaceAll("</script", "<\\/script");
   const out = path.join(here, "..", `YUZU_AD_${n}.html`);
