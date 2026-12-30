@@ -2,6 +2,7 @@ import { renderMarkdown } from "./markdown.js";
 import { icon } from "./icons.js";
 import { chat as askModel, hasModel, installedModels } from "./ollama.js";
 import { previewChat } from "./preview.js";
+import { pageFrom } from "./page.js";
 
 const config = window.YUZU;
 const $ = (id) => document.getElementById(id);
@@ -36,7 +37,7 @@ const load = () => {
 const fresh = (mode) => ({ id: crypto.randomUUID(), title: "", mode, messages: [], updated: Date.now() });
 
 let chats = load();
-let current = fresh("chat");
+let current = fresh(Object.keys(config.modes)[0]);
 let running = null; // { chat, reply, abort }
 let saveFailed = false;
 // Bez połączenia Yuzu pokazuje przykładowe odpowiedzi.
@@ -132,6 +133,8 @@ function fillReply(node, message) {
   if (live) return;
   const actions = el("div", { className: "message-actions" });
   if (message.content) actions.append(iconButton("copy", "Kopiuj odpowiedź", (e) => copyText(message.content, e.currentTarget)));
+  const page = pageFrom(message.content);
+  if (page) actions.prepend(el("button", { type: "button", className: "show-result", innerHTML: `${icon("play")}Pokaż wynik`, onclick: () => showResult(page) }));
   if (message === current.messages.at(-1)) actions.append(iconButton("again", "Odpowiedz jeszcze raz", () => retry()));
   node.append(actions);
 }
@@ -218,8 +221,54 @@ async function checkModel() {
   }
 }
 
+// --- Wynik: strona lub animacja z odpowiedzi, uruchomiona obok rozmowy ---
+let result = null; // { page, frame }
+
+function showResult(page) {
+  // Bez allow-same-origin kod modelu nie widzi rozmów ani reszty Yuzu.
+  const frame = el("iframe", { title: "Uruchomiony kod" });
+  frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-pointer-lock");
+  frame.onload = () => frame.contentWindow.postMessage({ page }, "*");
+  frame.src = "wynik.html";
+  result = { page, frame };
+  const stick = nearBottom(); // węższa rozmowa jest wyższa, więc dół by uciekł
+  $("result-error").hidden = true;
+  $("result").hidden = false;
+  $("result-frame").replaceChildren(frame);
+  if (stick) toBottom();
+}
+
+function closeResult() {
+  result = null;
+  $("result").hidden = true;
+  $("result-frame").replaceChildren();
+  setResultWide(false);
+}
+
+function setResultWide(wide) {
+  const label = wide ? "Pokaż obok rozmowy" : "Powiększ wynik";
+  document.body.classList.toggle("result-wide", wide);
+  $("result-size").innerHTML = icon(wide ? "shrink" : "expand");
+  $("result-size").title = label;
+  $("result-size").setAttribute("aria-label", label);
+}
+
+function saveResult() {
+  const url = URL.createObjectURL(new Blob([result.page], { type: "text/html" }));
+  el("a", { href: url, download: "yuzu.html" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+addEventListener("message", (e) => {
+  // Pokazujemy pierwszy błąd, kolejne to zwykle jego skutki.
+  if (!result || e.source !== result.frame.contentWindow || typeof e.data?.error !== "string" || !$("result-error").hidden) return;
+  $("result-error").firstElementChild.textContent = e.data.error;
+  $("result-error").hidden = false;
+});
+
 // --- Rozmowy ---
 function show(chat) {
+  if (chat !== current) closeResult();
   current = chat;
   if (narrow.matches) setSidebar(false);
   drawFrame();
@@ -349,7 +398,11 @@ async function answer(chat) {
   running = null;
   save();
   drawFrame();
-  if (chat === current) drawReply();
+  if (chat === current) {
+    drawReply();
+    const page = !reply.note && pageFrom(reply.content);
+    if (page) showResult(page);
+  }
   checkModel();
 }
 
@@ -371,6 +424,7 @@ async function copyText(text, button) {
 
 // --- Okno ---
 const narrow = matchMedia("(max-width: 760px)");
+const overlay = matchMedia("(max-width: 960px)"); // tu wynik zakrywa rozmowę
 function setSidebar(open) {
   document.body.classList.toggle("side-open", open);
   if (!narrow.matches) localStorage.setItem("yuzu.sidebar", open ? "open" : "closed");
@@ -428,6 +482,19 @@ $("modes").append(
 );
 $("new-chat").onclick = () => show(fresh(current.mode));
 $("connect").onclick = () => setConnected(true);
+$("result-again").onclick = () => showResult(result.page);
+$("result-save").onclick = saveResult;
+$("result-size").onclick = () => setResultWide(!document.body.classList.contains("result-wide"));
+$("result-close").onclick = () => {
+  closeResult();
+  $("input").focus();
+};
+$("result-fix").onclick = () => {
+  if (running) return;
+  setResultWide(false);
+  if (overlay.matches) closeResult();
+  send(`Po uruchomieniu kodu pojawił się błąd: ${$("result-error").firstElementChild.textContent}\nPopraw go i podaj cały kod jeszcze raz.`);
+};
 $("search").oninput = drawChats;
 $("to-bottom").onclick = toBottom;
 scroller.onscroll = updateToBottom;
@@ -464,10 +531,14 @@ addEventListener("storage", (e) => {
   chats = load();
   const same = chats.find((c) => c.id === current.id);
   if (same) current = same;
-  else if (current.messages.length) current = fresh(current.mode);
+  else if (current.messages.length) {
+    current = fresh(current.mode);
+    closeResult();
+  }
   drawFrame();
   drawMessages();
 });
 restoreSidebar();
+setResultWide(false);
 drawThemes();
 show(current);

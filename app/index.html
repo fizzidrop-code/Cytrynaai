@@ -49,6 +49,17 @@
     <p class="hint">Yuzu może się mylić. Sprawdzaj ważne rzeczy.</p>
   </div>
 </main>
+<section id="result" aria-label="Wynik" hidden>
+  <div class="result-bar">
+    <h2>Wynik</h2>
+    <button type="button" class="icon-button" id="result-again" data-icon="again" aria-label="Uruchom ponownie" title="Uruchom ponownie"></button>
+    <button type="button" class="icon-button" id="result-save" data-icon="download" aria-label="Pobierz jako plik HTML" title="Pobierz jako plik HTML"></button>
+    <button type="button" class="icon-button" id="result-size"></button>
+    <button type="button" class="icon-button" id="result-close" data-icon="close" aria-label="Zamknij wynik" title="Zamknij wynik"></button>
+  </div>
+  <div id="result-frame"></div>
+  <div id="result-error" role="status" hidden><p></p><button type="button" id="result-fix">Popraw błąd</button></div>
+</section>
 <dialog id="confirm" aria-labelledby="confirm-title">
   <form method="dialog">
     <h2 id="confirm-title">Usunąć tę rozmowę?</h2>

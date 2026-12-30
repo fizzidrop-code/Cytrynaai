@@ -3,7 +3,8 @@
 @font-face { font-family: Figtree; src: url(fonts/figtree-latin-wght-normal.woff2); font-weight: 300 900; }
 @font-face { font-family: Figtree; src: url(fonts/figtree-latin-ext-wght-normal.woff2); font-weight: 300 900; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
 
-/* Rozmowa to dojrzałe yuzu, Kod to zielone. Kolor owocu jest jedynym akcentem. */
+/* Każdy tryb to inny cytrus: Rozmowa yuzu, Programy limonka, Strony pomarańcza, Grafika grejpfrut.
+   Kolor owocu jest jedynym akcentem. */
 :root {
   color-scheme: light;
   --page: #fdfefb;
@@ -22,6 +23,8 @@
   --ease: cubic-bezier(.2, 0, 0, 1);
 }
 [data-mode="code"] { --rind: #3f7f3a; --flesh: #bfdf8b; --on-rind: #fff; }
+[data-mode="web"] { --rind: #f08c1a; --flesh: #ffc476; --on-rind: #2b1602; }
+[data-mode="art"] { --rind: #c4404d; --flesh: #ffaea6; --on-rind: #fff; }
 [data-theme="dark"] {
   color-scheme: dark;
   --page: #151814;
@@ -38,6 +41,7 @@
   --t-comment: #8f998c; --t-string: #a5d186; --t-number: #f0be62; --t-keyword: #e59fc9; --t-call: #8fc3ea;
 }
 [data-theme="dark"] [data-mode="code"] { --rind: #8fc46a; --flesh: #d3eba8; --on-rind: #14200f; }
+[data-theme="dark"] [data-mode="art"] { --rind: #ee7f80; --flesh: #ffc0b8; --on-rind: #2a0d0e; }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -60,7 +64,7 @@ button:disabled { cursor: default; }
 .slice .seg { fill: var(--flesh); stroke: var(--flesh); stroke-width: 3; stroke-linejoin: round; }
 
 /* Lista rozmów */
-#sidebar { display: none; flex: 0 0 264px; flex-direction: column; min-height: 0; padding: 12px; background: var(--side); }
+#sidebar { display: none; flex: 0 0 264px; flex-direction: column; min-width: 0; min-height: 0; padding: 12px; background: var(--side); }
 .side-open #sidebar { display: flex; }
 .brand { display: flex; align-items: center; gap: 8px; height: 32px; margin-bottom: 16px; padding-left: 8px; font: 600 1.25rem/1 Bricolage, sans-serif; letter-spacing: -.02em; }
 .brand .slice { width: 24px; }
@@ -146,23 +150,39 @@ th { font-weight: 600; }
 .thinking .s5 { animation-delay: .75s; } .thinking .s6 { animation-delay: .9s; } .thinking .s7 { animation-delay: 1.05s; } .thinking .s8 { animation-delay: 1.2s; }
 @keyframes ripen { 0%, 100% { opacity: .25; } 25% { opacity: 1; } }
 
+/* Wynik */
+#result { display: flex; flex: 1; flex-direction: column; min-width: 0; height: 100dvh; padding: 0 12px 12px 0; }
+.result-wide main { display: none; }
+.result-wide #result { padding-left: 12px; }
+.result-bar { display: flex; flex: none; align-items: center; gap: 2px; height: 56px; }
+.result-bar h2 { margin-right: auto; padding-left: 4px; font: 600 1.0625rem/1.3 Bricolage, sans-serif; letter-spacing: -.01em; }
+#result-frame { flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+#result-frame iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: light; }
+#result-error { display: flex; flex: none; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 12px 12px 16px; border-radius: 12px; background: var(--fill); font-size: .9375rem; line-height: 1.5; }
+#result-error p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#result-fix { flex: none; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--rind); color: var(--on-rind); font-weight: 500; }
+.show-result { display: flex; align-items: center; gap: 8px; height: 32px; margin-right: 4px; padding: 0 12px 0 8px; border-radius: 8px; color: var(--ink); font-size: .9375rem; font-weight: 500; transition: background-color .15s var(--ease); }
+.show-result:hover { background: var(--fill-2); }
+
 /* Pisanie */
 .dock { position: relative; flex: none; width: 100%; max-width: 768px; margin: 0 auto; padding: 0 24px 12px; }
 #composer { padding: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--raised); box-shadow: var(--shadow); cursor: text; transition: border-color .15s var(--ease); }
 #composer:focus-within { border-color: var(--ink-3); }
 #input { display: block; width: 100%; padding: 6px 8px 10px; border: 0; outline: 0; background: none; line-height: 1.5; resize: none; }
 #input::placeholder { color: var(--ink-3); opacity: 1; }
-.tools { display: flex; align-items: center; justify-content: space-between; }
-#modes { display: flex; gap: 2px; }
+.tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+#modes { display: flex; flex-wrap: wrap; gap: 2px; }
 #modes button { height: 32px; padding: 0 12px; border-radius: 12px; color: var(--ink-2); font-size: .9375rem; transition: background-color .15s var(--ease); }
 #modes button:not(:disabled):hover { background: var(--fill); }
 #modes [aria-pressed="true"] { background: var(--fill); color: var(--ink); font-weight: 500; }
-#send { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--rind); color: var(--on-rind); transition: background-color .3s var(--ease), transform .1s var(--ease); }
+#send { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--rind); color: var(--on-rind); transition: background-color .3s var(--ease), transform .1s var(--ease); }
 #send:active { transform: scale(.95); }
 #send:disabled { background: var(--fill); color: var(--ink-3); transform: none; }
 #send .icon { stroke-width: 2.25; }
 #send.stop { background: var(--ink); color: var(--page); }
 #send.stop .icon { width: 14px; height: 14px; fill: currentColor; }
+.dock { container-type: inline-size; }
+@container (max-width: 480px) { #modes button { padding: 0 8px; } }
 .hint { margin-top: 8px; color: var(--ink-3); font-size: .8125rem; text-align: center; }
 #to-bottom { position: absolute; top: -48px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border: 1px solid var(--line); border-radius: 50%; background: var(--raised); box-shadow: var(--shadow); }
 #notice { margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; background: var(--fill); font-size: .9375rem; }
@@ -198,6 +218,9 @@ dialog::backdrop { background: rgb(20 26 20 / .4); }
 dialog h2 { font: 600 1.25rem/1.3 Bricolage, sans-serif; letter-spacing: -.01em; }
 dialog p { margin: 8px 0 24px; color: var(--ink-2); overflow-wrap: anywhere; }
 
+@media (max-width: 960px) {
+  #result { position: fixed; z-index: 1; inset: 0; padding-left: 12px; background: var(--page); }
+}
 @media (max-width: 760px) {
   #sidebar { position: fixed; z-index: 2; inset: 0 auto 0 0; width: 288px; }
   .side-open #shade { display: block; position: fixed; z-index: 1; inset: 0; background: rgb(20 26 20 / .4); }

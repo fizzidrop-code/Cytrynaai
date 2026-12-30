@@ -1,6 +1,6 @@
 # Yuzu 🍋
 
-Własne AI do rozmowy i kodu. Działa na Twoim komputerze: bez konta, opłat i klucza API.
+Własne AI do stron, programów, animacji i rozmowy. Działa na Twoim komputerze: bez konta, opłat i klucza API.
 
 ## Uruchomienie (Windows)
 
@@ -18,6 +18,17 @@ Zamknięcie okna wyłącza Yuzu. Po przeniesieniu folderu uruchom `Yuzu.bat` jes
 
 Na początku Yuzu działa w podglądzie: wszystko klikasz normalnie, ale odpowiedzi są przykładowe i nie potrzeba Ollamy.
 Przycisk **Połącz AI** u góry włącza prawdziwe modele. Yuzu zapamięta ten wybór.
+
+## Tryby i panel Wynik
+
+Pod polem wiadomości wybierasz tryb: **Strony**, **Programy**, **Grafika i animacja** albo **Rozmowa**.
+
+Gdy Yuzu napisze stronę, animację, rysunek SVG lub komponent React, wynik uruchomi się sam obok rozmowy.
+Możesz go powiększyć, uruchomić ponownie albo pobrać jako plik HTML. Gdy kod zgłosi błąd, przycisk
+**Popraw błąd** odeśle go do modelu. Programów w Pythonie i innych językach Yuzu nie uruchamia.
+
+Kod działa w odciętej ramce: nie widzi Twoich rozmów ani plików. Internetu potrzebuje tylko React i strony,
+które same korzystają z obrazków, czcionek lub bibliotek z sieci.
 
 ## Zmiana charakteru i modeli
 

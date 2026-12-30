@@ -49,8 +49,34 @@ function list(items) {
   return html;
 }
 
+const toLines = (source) => source.replace(/\r\n?/g, "\n").split("\n");
+
+// Czyta blok kodu od linii `start`. Niedomknięty blok sięga do końca tekstu.
+function readFence(lines, start) {
+  const [, mark, lang] = lines[start].match(FENCE);
+  const body = [];
+  let i = start + 1;
+  while (i < lines.length && !(lines[i].trim().startsWith(mark) && !lines[i].trim().slice(mark.length).replaceAll(mark[0], ""))) body.push(lines[i++]);
+  return { lang, code: body.join("\n"), next: i + 1 };
+}
+
+export function codeBlocks(source) {
+  const lines = toLines(source);
+  const blocks = [];
+  for (let i = 0; i < lines.length; ) {
+    if (!FENCE.test(lines[i])) {
+      i++;
+      continue;
+    }
+    const { next, ...block } = readFence(lines, i);
+    blocks.push(block);
+    i = next;
+  }
+  return blocks;
+}
+
 export function renderMarkdown(source) {
-  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  const lines = toLines(source);
   let html = "";
   let i = 0;
   const startsBlock = (n) =>
@@ -62,13 +88,10 @@ export function renderMarkdown(source) {
     let m;
     if (!line.trim()) {
       i++;
-    } else if ((m = line.match(FENCE))) {
-      const [, mark, lang] = m;
-      const body = [];
-      i++;
-      while (i < lines.length && !(lines[i].trim().startsWith(mark) && !lines[i].trim().slice(mark.length).replaceAll(mark[0], ""))) body.push(lines[i++]);
-      i++;
-      html += `<figure class="code"><figcaption><span>${escapeHtml(lang || "tekst")}</span><button type="button" data-copy>Kopiuj</button></figcaption><pre><code>${highlight(body.join("\n"), lang)}</code></pre></figure>`;
+    } else if (FENCE.test(line)) {
+      const { lang, code, next } = readFence(lines, i);
+      i = next;
+      html += `<figure class="code"><figcaption><span>${escapeHtml(lang || "tekst")}</span><button type="button" data-copy>Kopiuj</button></figcaption><pre><code>${highlight(code, lang)}</code></pre></figure>`;
     } else if ((m = line.match(HEADING))) {
       const level = Math.min(m[1].length + 1, 4);
       html += `<h${level}>${inline(m[2])}</h${level}>`;

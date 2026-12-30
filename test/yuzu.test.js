@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { highlight } from "../app/highlight.js";
 import { renderMarkdown } from "../app/markdown.js";
+import { pageFrom } from "../app/page.js";
 import { hasModel, readLines } from "../app/ollama.js";
 
 test("HTML od modelu nigdy nie staje się znacznikami", () => {
@@ -57,4 +58,32 @@ test("kolorowanie kodu niczego nie gubi i zawsze escapuje", () => {
       assert.doesNotMatch(html, /<(?!\/?span)/);
     }
   assert.match(highlight("if x: # tak", "python"), /t-keyword">if<.*t-comment"># tak</);
+});
+
+const block = (lang, code) => `\`\`\`${lang}\n${code}\n\`\`\`\n`;
+
+test("wynik powstaje tylko z tego, co da się pokazać", () => {
+  assert.equal(pageFrom("zwykły tekst"), null);
+  assert.equal(pageFrom(block("python", "print(1)") + block("js", "x()") + block("css", "a {}")), null);
+  assert.match(pageFrom(block("html", "<h1>a</h1>")), /^<!DOCTYPE html>[^]*<h1>a<\/h1>/);
+  assert.match(pageFrom(block("svg", "<svg></svg>")), /<svg><\/svg>/);
+  assert.match(pageFrom(block("", "<!doctype html><p>a")), /<p>a/);
+});
+
+test("cała strona wygrywa z fragmentem", () => {
+  const full = "<!DOCTYPE html><html><head><style>p{}</style></head><body><p>a</p></body></html>";
+  assert.equal(pageFrom(block("html", full) + block("html", `<button>${"b".repeat(300)}</button>`) + block("css", "p { color: red }")), full);
+});
+
+test("osobne pliki CSS i JS trafiają do strony", () => {
+  const html = '<!DOCTYPE html><html><head><link rel="stylesheet" href="style.css"></head><body><p>a</p><script src="script.js"></script></body></html>';
+  const page = pageFrom(block("html", html) + block("css", "p { color: red }") + block("js", 'const a = "$&";') + block("js", 'const e = require("express");'));
+  assert.match(page, /color: red[^]*<\/head>[^]*const a = "\$&";[^]*<\/body>/);
+  assert.doesNotMatch(page, /style\.css|script\.js|express/);
+  assert.match(pageFrom(block("html", '<script src="https://unpkg.com/three"></script>')), /unpkg\.com\/three/);
+});
+
+test("kod React nie zamyka znacznika script", () => {
+  const page = pageFrom(block("jsx", 'export default function App() { return "</script><b>"; }'));
+  assert.doesNotMatch(page, /<\/script><b>/);
 });
