@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { renderMarkdown } from "../app/markdown.js";
+import { hasModel, readLines } from "../app/ollama.js";
+
+test("HTML od modelu nigdy nie staje się znacznikami", () => {
+  for (const text of ["<img src=x onerror=alert(1)>", "```<b>\n<script>x</script>\n```", "`<i>`", "# <b>x</b>", "- <b>x", "a|b\n-|-\n<b>|x", "> <b>"])
+    assert.doesNotMatch(renderMarkdown(text), /<(img|script|b|i)\b/);
+  assert.doesNotMatch(renderMarkdown("[x](javascript:alert(1))"), /<a/);
+  assert.doesNotMatch(renderMarkdown('[x](https://a.pl/"onclick="x)'), /"onclick/);
+});
+
+test("formatowanie", () => {
+  assert.equal(renderMarkdown("**a** i *b* i `**c**`"), "<p><strong>a</strong> i <em>b</em> i <code>**c**</code></p>");
+  assert.equal(renderMarkdown("2 * 3 * 4"), "<p>2 * 3 * 4</p>");
+  assert.equal(renderMarkdown("1. a\n   - b\n2. c"), "<ol><li>a<ul><li>b</li></ul></li><li>c</li></ol>");
+  assert.equal(renderMarkdown("2. a"), '<ol start="2"><li>a</li></ol>');
+  assert.match(renderMarkdown("Tabela:\n|a|b|\n|-|-|\n|1|2|"), /<p>Tabela:<\/p>.*<td>1<\/td><td>2<\/td>/);
+});
+
+test("niedomknięty blok kodu działa w trakcie pisania", () => {
+  assert.match(renderMarkdown("Oto:\n```python\nprint(1)"), /<span>python<\/span>.*<code>print\(1\)<\/code>/);
+});
+
+test("każdy początek odpowiedzi da się narysować", () => {
+  const full = "# T\n\n1. a\n\n   ```js\n   x\n   ```\n\n2. b\n- c\n\n|a|b|\n|--|--|\n|1|2|\n\n> q\n> - z\n\n---\n[l](https://x.pl) **b";
+  for (let i = 0; i <= full.length; i++) renderMarkdown(full.slice(0, i));
+});
+
+test("strumień pocięty w środku litery i linii", async () => {
+  const bytes = new TextEncoder().encode('{"t":"żółć"}\n{"t":"ok"}');
+  const stream = new ReadableStream({ start(c) { for (const b of bytes) c.enqueue(new Uint8Array([b])); c.close(); } });
+  const out = [];
+  for await (const line of readLines(stream)) out.push(line.t);
+  assert.deepEqual(out, ["żółć", "ok"]);
+});
+
+test("wykrywanie modeli", () => {
+  assert.ok(hasModel(["qwen3:8b"], "qwen3:8b"));
+  assert.ok(hasModel(["bielik:latest"], "bielik"));
+  assert.ok(!hasModel(["qwen3:14b"], "qwen3:8b"));
+});
+
+test("skrypty Windows są w ASCII", () => {
+  for (const f of ["app/server.ps1", "Yuzu.bat"]) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), "latin1"), /^[\x00-\x7f]*$/);
+});

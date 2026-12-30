@@ -1,0 +1,32 @@
+# Yuzu 🍋
+
+Własne AI do rozmowy i kodu. Działa na Twoim komputerze: bez konta, opłat i klucza API.
+
+## Uruchomienie (Windows)
+
+1. Zainstaluj [Ollamę](https://ollama.com) i pobierz modele:
+   ```
+   ollama pull qwen3:8b
+   ollama pull qwen2.5-coder:7b
+   ```
+2. Pobierz to repozytorium (**Code → Download ZIP**) i rozpakuj cały folder, np. do `D:\Yuzu`.
+3. Kliknij dwa razy `Yuzu.bat`. Otworzy się okno Yuzu, a na pulpicie pojawi się ikona, z której uruchomisz je następnym razem.
+
+Zamknięcie okna wyłącza Yuzu. Po przeniesieniu folderu uruchom `Yuzu.bat` jeszcze raz, żeby naprawić ikonę.
+
+## Zmiana charakteru i modeli
+
+Otwórz `yuzu.config.js` w Notatniku, zmień tekst, zapisz i odśwież Yuzu (F5). Są tam imię, charakter,
+powitania, podpowiedzi, modele i długość pamięci.
+
+## Dobrze wiedzieć
+
+- Rozmowy są w folderze `dane`, tylko u Ciebie. Przy aktualizacji Yuzu nie usuwaj go.
+- Gry zajmują pamięć karty graficznej, więc przy włączonej grze Yuzu odpowiada wolniej.
+
+## Dla programistów
+
+Bez zależności i bez budowania. `app/server.ps1` podaje pliki, okno Edge w trybie aplikacji łączy się prosto z Ollamą.
+Testy: `node --test`.
+
+Czcionki Bricolage Grotesque i Figtree są na licencji OFL (pliki w `app/fonts`).
