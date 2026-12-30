@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Skupienie</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { display: grid; place-content: center; justify-items: center; gap: 28px; min-height: 100vh; background: #10261a; color: #eaf6dc; font: 500 18px/1.4 Figtree, sans-serif; }
+  .dial { position: relative; width: 340px; }
+  circle { fill: none; stroke: #24452f; stroke-width: 18; }
+  #ring { stroke: #b8ec6a; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  #time { position: absolute; inset: 0; display: grid; place-content: center; font-size: 76px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  button { padding: 14px 32px; border: 0; border-radius: 14px; background: #b8ec6a; color: #10261a; font: inherit; font-weight: 600; }
+  p { color: #a3c19b; }
+</style>
+</head>
+<body>
+<p>Skupienie, runda 2 z 4</p>
+<div class="dial">
+  <svg viewBox="0 0 340 340"><circle cx="170" cy="170" r="155"/><circle id="ring" cx="170" cy="170" r="155"/></svg>
+  <div id="time"></div>
+</div>
+<button id="toggle">Pauza</button>
+<script>
+  const FULL = 25 * 60;
+  const ring = document.getElementById("ring");
+  const time = document.getElementById("time");
+  const button = document.getElementById("toggle");
+  const length = 2 * Math.PI * 155;
+  let left = 17 * 60 + 24;
+  let running = true;
+
+  function draw() {
+    const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+    const seconds = String(left % 60).padStart(2, "0");
+    time.textContent = `${minutes}:${seconds}`;
+    ring.style.strokeDasharray = `${(left / FULL) * length} ${length}`;
+  }
+
+  button.onclick = () => {
+    running = !running;
+    button.textContent = running ? "Pauza" : "Start";
+  };
+
+  setInterval(() => {
+    if (running && left > 0) left--;
+    draw();
+  }, 1000);
+  draw();
+</script>
+</body>
+</html>

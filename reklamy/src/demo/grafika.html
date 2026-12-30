@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nocne niebo</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #0b1533; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<script>
+  // Powtarzalna losowość: te same gwiazdy w każdej klatce
+  const random = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+
+  function sky(c, w, h, time) {
+    const air = c.createLinearGradient(0, 0, 0, h);
+    air.addColorStop(0, "#0b1533");
+    air.addColorStop(0.6, "#2b3f7d");
+    air.addColorStop(1, "#f58a86");
+    c.fillStyle = air;
+    c.fillRect(0, 0, w, h);
+
+    c.fillStyle = "#fff";
+    for (let i = 0; i < 160; i++) {
+      c.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(time * (0.5 + random(i)) + i));
+      const size = w * (0.001 + 0.002 * random(i + 9));
+      c.beginPath();
+      c.arc(random(i + 1) * w, random(i + 2) * h * 0.7, size, 0, 7);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+
+    c.fillStyle = "#ffe9c4";
+    c.beginPath();
+    c.arc(w * 0.72, h * 0.2, w * 0.075, 0, 7);
+    c.fill();
+
+    // Spadające gwiazdy
+    c.lineCap = "round";
+    for (let i = 0; i < 7; i++) {
+      const p = (time * 0.55 + i / 7) % 1;
+      const x = w * (1.15 - p * 1.1 + random(i + 40) * 0.5 - 0.25);
+      const y = h * (p * 0.75 + random(i + 50) * 0.3 - 0.2);
+      const tail = c.createLinearGradient(x, y, x + w * 0.2, y - h * 0.09);
+      tail.addColorStop(0, "#fffbe8");
+      tail.addColorStop(1, "#fffbe800");
+      c.strokeStyle = tail;
+      c.lineWidth = w * 0.006;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + w * 0.2, y - h * 0.09);
+      c.stroke();
+    }
+
+    // Góry, od najdalszych
+    ["#5a4c8a", "#33336b", "#141a3d"].forEach((color, layer) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(0, h);
+      for (let x = 0; x <= w; x += w / 90) {
+        const u = (x / w) * (5 + layer * 2) + layer * 4 + time * 0.03 * (layer + 1);
+        const ridge = Math.sin(u) * 0.05 + Math.sin(u * 2.3) * 0.03 + Math.sin(u * 5.1) * 0.012;
+        c.lineTo(x, h * (0.7 + layer * 0.1 - ridge));
+      }
+      c.lineTo(w, h);
+      c.fill();
+    });
+  }
+
+  const canvas = document.querySelector("canvas");
+  const c = canvas.getContext("2d");
+  function frame(now) {
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+    sky(c, canvas.width, canvas.height, now / 1000);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

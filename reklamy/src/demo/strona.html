@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rano, mała kawiarnia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ffe08a; color: #1c2350; font: 500 17px/1.5 Figtree, sans-serif; }
+  header { display: flex; justify-content: space-between; padding: 28px 32px; }
+  h1, h2, .logo { font-family: Caprasimo, serif; font-weight: 400; }
+  .logo { font-size: 26px; line-height: 1; }
+  .hero { display: grid; justify-items: center; padding: 12px 32px 0; text-align: center; }
+  h1 { font-size: clamp(52px, 9vw, 112px); line-height: .95; letter-spacing: -.02em; }
+  .hero p { max-width: 30ch; margin: 20px 0 24px; font-size: 19px; }
+  .button { padding: 14px 26px; border-radius: 99px; background: #1c2350; color: #ffe08a; }
+  .cup { display: block; width: min(100%, 620px); margin-top: 28px; }
+  .sun { animation: rise 6s ease-in-out infinite alternate; }
+  @keyframes rise { from { transform: translateY(34px); } }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; padding: 56px 32px; background: #1c2350; color: #fff6dc; }
+  h2 { margin-bottom: 14px; color: #ffe08a; font-size: 32px; }
+  .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #ffffff2b; }
+</style>
+</head>
+<body>
+<header><span class="logo">Rano</span><span>ul. Lipowa 8</span></header>
+<section class="hero">
+  <h1>Kawa, zanim<br>wstanie miasto</h1>
+  <p>Mała kawiarnia na rogu. Otwieramy o szóstej, razem ze słońcem.</p>
+  <span class="button">Zobacz menu</span>
+  <svg class="cup" viewBox="0 0 620 330">
+    <g class="sun"><circle cx="310" cy="165" r="118" fill="#ff6b3d"/><path d="M310 30V9M206 58l-13-18M414 58l13-18M136 140l-22-8M484 140l22-8" stroke="#ff6b3d" stroke-width="12" stroke-linecap="round"/></g>
+    <path d="M478 190h36a46 46 0 0 1 0 92h-60" fill="none" stroke="#fff6dc" stroke-width="24"/>
+    <path d="M130 158h360v52a120 120 0 0 1-120 120H250a120 120 0 0 1-120-120z" fill="#fff6dc"/>
+  </svg>
+</section>
+<section class="info">
+  <div><h2>Menu</h2>
+    <div class="row"><span>Espresso</span><span>9 zł</span></div>
+    <div class="row"><span>Flat white</span><span>15 zł</span></div>
+    <div class="row"><span>Drożdżówka z yuzu</span><span>12 zł</span></div>
+  </div>
+  <div><h2>Godziny</h2>
+    <div class="row"><span>Pon.–pt.</span><span>6:00–17:00</span></div>
+    <div class="row"><span>Sobota</span><span>7:00–15:00</span></div>
+    <div class="row"><span>Niedziela</span><span>śpimy</span></div>
+  </div>
+</section>
+</body>
+</html>

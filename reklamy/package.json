@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "capture": "node src/capture.mjs", "build": "node src/build.mjs", "render": "node src/render.mjs" },
+  "dependencies": { "@fontsource/caprasimo": "^5.0.0", "esbuild": "^0.25.0", "mp4-muxer": "^5.1.5", "three": "^0.170.0" }
+}
