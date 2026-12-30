@@ -3,6 +3,7 @@ import { icon } from "./icons.js";
 import { chat as askModel, hasModel, installedModels } from "./ollama.js";
 import { previewChat } from "./preview.js";
 import { pageFrom } from "./page.js";
+import { createVoice, insertAt } from "./voice.js";
 
 const config = window.YUZU;
 const $ = (id) => document.getElementById(id);
@@ -439,6 +440,7 @@ function grow(input, max) {
 function submit() {
   const text = $("input").value;
   if (running || !text.trim()) return;
+  voice.cancel();
   $("input").value = "";
   grow($("input"), 220);
   send(text);
@@ -458,6 +460,44 @@ function drawThemes() {
     }),
   );
 }
+
+// --- Mikrofon ---
+let voiceState = "idle", voiceLoad = "";
+function voiceNote(text) {
+  $("voice").hidden = !text;
+  $("voice").textContent = text;
+}
+function drawMic() {
+  const on = voiceState === "listening", busy = voiceState === "writing";
+  const label = on ? "Zakończ mówienie" : busy ? "Anuluj" : "Powiedz zamiast pisać";
+  $("mic").innerHTML = icon(on ? "stop" : busy ? "close" : "mic");
+  $("mic").title = label;
+  $("mic").setAttribute("aria-label", label);
+  $("mic").setAttribute("aria-pressed", String(on));
+  const said = { asking: "Zezwól na mikrofon w okienku przeglądarki.", listening: "Słucham. Kliknij kwadrat, gdy skończysz.", writing: "Zamieniam na tekst." }[voiceState];
+  voiceNote(said ? [said, voiceState !== "asking" && voiceLoad].filter(Boolean).join(" ") : "");
+}
+const voice = createVoice({
+  model: config.voice?.model ?? "onnx-community/whisper-small",
+  language: config.voice?.language ?? "polish",
+  onState: (state) => {
+    voiceState = state;
+    drawMic();
+  },
+  onLevel: (level) => $("mic").style.setProperty("--level", level.toFixed(2)),
+  onProgress: (loaded, total) => {
+    voiceLoad = loaded < total ? `Pobieram rozpoznawanie mowy, tylko za pierwszym razem: ${Math.floor((loaded / total) * 100)}% z ${Math.round(total / 1e6)} MB.` : "";
+    drawMic();
+  },
+  onText: (text) => {
+    const input = $("input"), next = insertAt(input.value, input.selectionStart, input.selectionEnd, text);
+    input.value = next.value;
+    input.focus();
+    input.setSelectionRange(next.caret, next.caret);
+    input.oninput();
+  },
+  onProblem: voiceNote,
+});
 
 // --- Start ---
 document.title = config.name;
@@ -481,6 +521,8 @@ $("modes").append(
   }),
 );
 $("new-chat").onclick = () => show(fresh(current.mode));
+drawMic();
+$("mic").onclick = () => voice.toggle();
 $("connect").onclick = () => setConnected(true);
 $("result-again").onclick = () => showResult(result.page);
 $("result-save").onclick = saveResult;
@@ -521,6 +563,7 @@ $("messages").addEventListener("click", (e) => {
   if (button) copyText(button.closest("figure").querySelector("pre").textContent, button);
 });
 addEventListener("keydown", (e) => {
+  if (e.key === "Escape") voice.cancel();
   if (e.key === "Escape" && narrow.matches) setSidebar(false);
 });
 addEventListener("focus", () => running || checkModel());

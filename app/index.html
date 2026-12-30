@@ -38,11 +38,15 @@
   <div class="dock">
     <button type="button" id="to-bottom" class="icon-button" data-icon="down" aria-label="Przewiń na dół" title="Przewiń na dół" hidden></button>
     <div id="notice" role="status" hidden></div>
+    <div id="voice" role="status" hidden></div>
     <form id="composer">
       <textarea id="input" rows="1" aria-label="Wiadomość"></textarea>
       <div class="tools">
         <div id="modes" role="group" aria-label="Tryb"></div>
-        <button type="submit" id="send"></button>
+        <div class="write">
+          <button type="button" id="mic" class="icon-button"></button>
+          <button type="submit" id="send"></button>
+        </div>
       </div>
     </form>
     <ul id="ideas"></ul>
@@ -64,7 +68,7 @@
   <form method="dialog">
     <h2 id="confirm-title">Usunąć tę rozmowę?</h2>
     <p id="confirm-text"></p>
-    <div class="actions"><button value="keep" autofocus>Zostaw</button><button value="delete" class="danger">Usuń</button></div>
+    <div class="write"><button value="keep" autofocus>Zostaw</button><button value="delete" class="danger">Usuń</button></div>
   </form>
 </dialog>
 </body>

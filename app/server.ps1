@@ -10,12 +10,14 @@ $root = Split-Path -Parent $PSScriptRoot
 $types = @{
     '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
     '.css' = 'text/css; charset=utf-8'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'; '.woff2' = 'font/woff2'
+    '.mjs' = 'text/javascript; charset=utf-8'; '.wasm' = 'application/wasm'
 }
 
 # Only these files can be served; the request path is never used as a disk path.
 $files = @{ '/yuzu.config.js' = (Join-Path $root 'yuzu.config.js') }
 Get-ChildItem $PSScriptRoot -File | Where-Object { $types.ContainsKey($_.Extension) } | ForEach-Object { $files['/' + $_.Name] = $_.FullName }
 Get-ChildItem (Join-Path $PSScriptRoot 'fonts') -File -Filter '*.woff2' | ForEach-Object { $files['/fonts/' + $_.Name] = $_.FullName }
+Get-ChildItem (Join-Path $PSScriptRoot 'voice') -File | Where-Object { $types.ContainsKey($_.Extension) } | ForEach-Object { $files['/voice/' + $_.Name] = $_.FullName }
 $files['/'] = $files['/index.html']
 
 function Test-Url($address, $text) {
@@ -97,6 +99,10 @@ try {
                 $response.ContentType = $types[[System.IO.Path]::GetExtension($file)]
                 $response.Headers.Add('Cache-Control', 'no-store')
                 $response.Headers.Add('X-Content-Type-Options', 'nosniff')
+                # Isolation lets speech recognition use several CPU threads.
+                $response.Headers.Add('Cross-Origin-Opener-Policy', 'same-origin')
+                $response.Headers.Add('Cross-Origin-Embedder-Policy', 'credentialless')
+                $response.Headers.Add('Cross-Origin-Resource-Policy', 'cross-origin')
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
             } else { $response.StatusCode = 404 }

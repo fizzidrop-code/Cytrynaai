@@ -9,6 +9,10 @@ window.YUZU = {
   // Więcej = dłuższa pamięć, ale też więcej zajętej pamięci karty.
   memory: 8192,
 
+  // Mikrofon. Model pobiera się raz, potem działa bez internetu.
+  // Wolno zamienia mowę na tekst? Wpisz "onnx-community/whisper-base": szybszy, ale częściej się myli.
+  voice: { model: "onnx-community/whisper-small", language: "polish" },
+
   modes: {
     // Strony i grafika otwierają się od razu w panelu Wynik obok rozmowy.
     web: {

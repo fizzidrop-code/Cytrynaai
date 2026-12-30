@@ -37,6 +37,7 @@ powitania, podpowiedzi, modele i długość pamięci.
 
 ## Dobrze wiedzieć
 
+- Mikrofon obok przycisku wysyłania zamienia mowę na tekst. Za pierwszym razem pobiera model Whisper (ok. 240 MB), potem działa bez internetu. Nagranie nie opuszcza komputera, a tekst możesz poprawić przed wysłaniem.
 - Rozmowy są w folderze `dane`, tylko u Ciebie. Przy aktualizacji Yuzu nie usuwaj go.
 - Gry zajmują pamięć karty graficznej, więc przy włączonej grze Yuzu odpowiada wolniej.
 

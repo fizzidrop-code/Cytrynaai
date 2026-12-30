@@ -175,6 +175,11 @@ th { font-weight: 600; }
 #modes button { height: 32px; padding: 0 12px; border-radius: 12px; color: var(--ink-2); font-size: .9375rem; transition: background-color .15s var(--ease); }
 #modes button:not(:disabled):hover { background: var(--fill); }
 #modes [aria-pressed="true"] { background: var(--fill); color: var(--ink); font-weight: 500; }
+.write { display: flex; flex: none; align-items: center; gap: 4px; }
+#mic { width: 36px; height: 36px; border-radius: 12px; }
+#mic:hover { background: var(--fill); }
+#mic[aria-pressed="true"] { background: var(--ink); color: var(--page); box-shadow: 0 0 0 calc(var(--level, 0) * 7px) var(--fill-2); }
+#mic[aria-pressed="true"] .icon { width: 14px; height: 14px; fill: currentColor; }
 #send { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--rind); color: var(--on-rind); transition: background-color .3s var(--ease), transform .1s var(--ease); }
 #send:active { transform: scale(.95); }
 #send:disabled { background: var(--fill); color: var(--ink-3); transform: none; }
@@ -185,7 +190,7 @@ th { font-weight: 600; }
 @container (max-width: 480px) { #modes button { padding: 0 8px; } }
 .hint { margin-top: 8px; color: var(--ink-3); font-size: .8125rem; text-align: center; }
 #to-bottom { position: absolute; top: -48px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border: 1px solid var(--line); border-radius: 50%; background: var(--raised); box-shadow: var(--shadow); }
-#notice { margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; background: var(--fill); font-size: .9375rem; }
+#notice, #voice { margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; background: var(--fill); font-size: .9375rem; }
 .link { margin-top: 4px; text-decoration: underline; text-underline-offset: 3px; }
 .command { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .command code { background: var(--raised); }

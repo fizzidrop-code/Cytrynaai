@@ -5,6 +5,7 @@ import { highlight } from "../app/highlight.js";
 import { renderMarkdown } from "../app/markdown.js";
 import { pageFrom } from "../app/page.js";
 import { hasModel, readLines } from "../app/ollama.js";
+import { insertAt, isSilent } from "../app/voice.js";
 
 test("HTML od modelu nigdy nie staje się znacznikami", () => {
   for (const text of ["<img src=x onerror=alert(1)>", "```<b>\n<script>x</script>\n```", "`<i>`", "# <b>x</b>", "- <b>x", "a|b\n-|-\n<b>|x", "> <b>"])
@@ -86,4 +87,16 @@ test("osobne pliki CSS i JS trafiają do strony", () => {
 test("kod React nie zamyka znacznika script", () => {
   const page = pageFrom(block("jsx", 'export default function App() { return "</script><b>"; }'));
   assert.doesNotMatch(page, /<\/script><b>/);
+});
+
+test("dyktowany tekst trafia w miejsce kursora", () => {
+  assert.deepEqual(insertAt("", 0, 0, " Cześć. "), { value: "Cześć.", caret: 6 });
+  assert.deepEqual(insertAt("Zrób stronę", 11, 11, "kawiarni"), { value: "Zrób stronę kawiarni", caret: 20 });
+  assert.deepEqual(insertAt("Zrób teraz", 5, 5, "to"), { value: "Zrób to teraz", caret: 7 });
+  assert.deepEqual(insertAt("a XX, b", 2, 4, "c"), { value: "a c, b", caret: 3 });
+});
+
+test("cisza nie idzie do rozpoznawania", () => {
+  assert.equal(isSilent(new Float32Array(16000)), true);
+  assert.equal(isSilent(Float32Array.from({ length: 16000 }, (_, i) => (i > 12000 ? 0.1 * Math.sin(i / 5) : 0))), false);
 });
