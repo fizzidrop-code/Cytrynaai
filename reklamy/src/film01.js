@@ -440,4 +440,4 @@ function score(s) {
   s.bell(27.3, 93, 0.04);
 }
 
-run({ title: "Yuzu: AI lives here", file: "YUZU_AD_01", build, score, loud: 0.19, blur: (t) => { const f = (t - 10) % (3 * B); return (t > 4.9 && t < 8.3) || (t > 9.3 && t < 10.3) || (t > 10 && t < 17.5 && f > 1.05) || (t > 25.3 && t < 27.2) ? 4 : t > 10 && t < 25 && f < 0.5 ? 2 : 1; } });
+run({ title: "Yuzu: AI lives here", file: "YUZU_AD_01", build, score, loud: 0.19, blur: (t) => { const f = (t - 10) % (3 * B); return (t > 9.65 && t < 10.1) || (t > 10 && t < 17.5 && f > 1.05) ? 12 : (t > 4.9 && t < 8.3) || (t > 9.3 && t < 10.3) || (t > 10 && t < 17.5 && f > 1.05) || (t > 25.3 && t < 27.2) ? 4 : t > 10 && t < 25 && f < 0.5 ? 2 : 1; } });
