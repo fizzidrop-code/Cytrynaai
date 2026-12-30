@@ -90,12 +90,12 @@ async function build() {
 
   // Żywe tło: światło, cień gałęzi i kilka drobin soku poza ostrością
   const rm = rng(41), motes = Array.from({ length: 16 }, () => [rm(), rm(), 5 + rm() * 15, rm() * 6.3, 0.4 + rm() * 0.6]);
-  function backdrop(color, light, dark, t, x, y, flip, shift = 0) {
+  function backdrop(color, light, dark, t, x, y, flip, shift = 0, wake = 1) {
     k.fill(color);
-    k.light(W * x, H * y, 1350, light, 0.62, "source-over");
+    k.light(W * x, H * y, 1350, light, 0.62 * wake, "source-over");
     c.save();
     c.translate(shift, 0);
-    shade(k, branches, t, 0.15, dark, flip);
+    shade(k, branches, t, 0.15 * wake, dark, flip);
     c.restore();
     c.save();
     for (const [u, v, r, ph, s] of motes) {
@@ -104,7 +104,7 @@ async function build() {
       g.addColorStop(0, light);
       g.addColorStop(0.6, light + "99");
       g.addColorStop(1, light + "00");
-      c.globalAlpha = 0.5 * (0.55 + 0.45 * Math.sin(t * 0.8 + ph));
+      c.globalAlpha = 0.5 * wake * (0.55 + 0.45 * Math.sin(t * 0.8 + ph));
       c.fillStyle = g;
       c.fillRect(px - r, py - r, r * 2, r * 2);
     }
@@ -177,7 +177,7 @@ async function build() {
   S2.add(tile);
   function webs(t, { bare = false, dx = 0 } = {}) {
     const q = t - 4;
-    if (!bare) backdrop(BG.web, "#ffb545", "#8a3a00", t, 0.32, 0.3, false, -dx * PX * 0.8);
+    if (!bare) backdrop(BG.web, "#ffb545", "#8a3a00", t, 0.32, 0.3, false, -dx * PX * 0.8, at(q, 0, 1.4));
     const app = at(q, 2.75, 4.2), flip = app * Math.PI;
     c.save();
     c.translate(-dx * PX, 0);
@@ -209,7 +209,7 @@ async function build() {
     const a = land(clamp((q + 0.25) / 1.7)), b = land(clamp((q + 0.05) / 1.7));
     place(cutA, lerp(-8.6, -4.75, a) - app * 2.4, lerp(-6.5, -0.65, a) + float(t, 5) - app * 2.35, 0.35, lerp(1.7, 1.25, app), 0.12, 0.42 + 0.12 * Math.sin(t * 0.7) - app * 0.2, 1.8 - a * 1.2 - q * 0.16);
     place(orange, lerp(-5, -2.75, b) + app * 9.6, lerp(-7.5, -2.45, b) + float(t, 9) - app * 0.35 - Math.sin(app * Math.PI) * 1.1, 0.9 + Math.sin(app * Math.PI) * 1.4, lerp(0.98, 0.88, app), 0.32 + 0.08 * Math.sin(t * 0.8), 0.4 + t * 0.28 + app * 1.6, -0.12 + 0.07 * Math.sin(t * 0.6));
-    k.look(dx + lerp(-0.45, 0.25, at(q, -0.5, 6)), 0.12, 14 - 0.55 * at(q, 0, 3, glide) + 0.35 * app, dx, 0, 0);
+    k.look(dx + lerp(-0.45, 0.25, at(q, -0.5, 6)), 0.12, 14 - 0.55 * at(q, 0, 3, glide) + 0.35 * app - 0.95 * at(q, 3.5, 7, (p) => p * p * (3 - 2 * p)), dx, 0, 0);
     k.draw(S2);
   }
 
@@ -229,7 +229,7 @@ async function build() {
     [["c", "draw"], ["o", "();"]],
   ];
   const lens = SRC.map((l) => l.reduce((n, [, s]) => n + s.trimStart().length, 0)), all = lens.reduce((a, b) => a + b, 0);
-  const typed = (q) => clamp((q - 0.55) / 2.5) * all;
+  const typed = (q) => clamp((q - 0.55) / 2.5) * (all + 3);
   const code = live(1640, 1120, (x, w, h, q) => {
     x.setTransform(2, 0, 0, 2, 0, 0);
     x.clearRect(0, 0, w, h);
@@ -387,7 +387,7 @@ async function build() {
     return g;
   };
   const scan = new THREE.Plane(V(0, -1, 0), 0), above = new THREE.Plane(V(0, 1, 0), 0);
-  const bloom = new THREE.InstancedMesh(petal(10, 18), new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.25, emissive: "#ff5a48", emissiveIntensity: 0.2, sheen: 0.6, sheenColor: "#ffd0b0", clippingPlanes: [scan], clipShadows: true }), N);
+  const bloom = new THREE.InstancedMesh(petal(10, 18), new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4, emissive: "#ff5a48", emissiveIntensity: 0.2, clippingPlanes: [scan], clipShadows: true }), N);
   const LINE = 26, sketch = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: "#fff0ea", transparent: true, depthWrite: false, clippingPlanes: [above] }));
   const ramp = ["#ffd27a", "#ffa566", "#ff7a66", "#ee4659", "#c9243f"].map((x) => new THREE.Color(x)), tmp = new THREE.Color();
   for (let i = 0; i < N; i++) {
@@ -577,7 +577,7 @@ async function build() {
   const chatPos = (t) => { const q = t - 22, up = land(clamp((q + 0.35) / 1.5)), away = at(q, 5.1, 6.6); return [1.45, -0.84 - (1 - up) * 8.5 + float(t, 3, 0.03) - away * 1.2, -away * 9, up, away]; };
   function chats(t, { bare = false } = {}) {
     const q = t - 22;
-    if (!bare) backdrop(BG.chat, "#ffeb95", "#8a5c00", t, 0.66, 0.26, true);
+    if (!bare) backdrop(BG.chat, "#ffeb95", "#8a5c00", t, 0.66, 0.26, true, 0, at(q, 0, 1.4));
     title("Rozmowa", q, 0.1, 4.95, "#5c4600");
     talk.update(q);
     const [x, y, z, up, away] = chatPos(t);
