@@ -27,7 +27,7 @@ p,dl,dd,ol,figure{margin:0;padding:0}img{display:block;width:100%;height:auto}a{
 /* Kroki: zdjęcie stoi w miejscu, tekst się przesuwa */
 .jak{padding:clamp(104px,13vw,208px) var(--brzeg) 0}.jak-s{display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,7vw,120px);margin-top:clamp(36px,4vw,64px)}
 .kadr{position:sticky;top:6vh;height:min(88vh,52vw);overflow:hidden;border-radius:4px;background:#e4dfd4}.kadr img{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.kadr img.on{opacity:1}
-.jak li img{display:none}.jak li{min-height:min(88vh,52vw);display:flex;flex-direction:column;justify-content:center;gap:12px;transition:color .3s;color:#8c877b}.jak li.on{color:var(--tusz)}.jak li p{max-width:23em;color:inherit}.jak li.on p{color:var(--cichy)}
+.jak li img{display:none}.jak li{min-height:min(88vh,52vw);display:flex;flex-direction:column;justify-content:center;gap:12px;transition:color .3s;color:#716c61}.jak li.on{color:var(--tusz)}.jak li p{max-width:23em;color:inherit}.jak li.on p{color:var(--cichy)}
 /* Karta z suwakiem */
 .klient{margin-top:clamp(104px,13vw,208px);background:var(--biel);display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;padding:clamp(72px,8vw,128px) var(--brzeg)}
 .k-t{display:grid;gap:16px}.k-t>p{color:var(--cichy)}.suwak{display:grid;gap:8px;margin-top:32px;max-width:400px}.suwak>span:first-child{font-weight:500;min-height:1.6em}
