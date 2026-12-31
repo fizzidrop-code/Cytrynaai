@@ -10,6 +10,8 @@ for n in sorted({os.path.basename(p)[:-4] for d in (A, B) for p in glob.glob(d +
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; h = max((y1 - y0) + 2 * s, ((x1 - x0) + 2 * s) * 1200 / 620); w = h * 620 / 1200; bx = (round(cx - w / 2), round(cy - h / 2), round(cx + w / 2), round(cy + h / 2)); m = m.crop(bx)
         k = n[2:]; p = os.path.join(skad, 'rogi.json'); d = json.load(open(p)) if os.path.exists(p) else {}
         if k in d: rogi[k] = [[round((x * W - bx[0]) / (bx[2] - bx[0]), 5), round((y * H - bx[1]) / (bx[3] - bx[1]), 5)] for x, y in d[k]]
+    if n in ('e_kulka', 'e_rolek', 'e_spokoj'):  # pary telefonów: ten sam ciasny kadr dla wszystkich trzech
+        W, H = m.size; m = m.crop((round(.115 * W), round(.092 * H), round(.849 * W), round(.883 * H)))
     m.save(f'{cel}/{n}.webp', quality=88, method=5)
     if skad == B: print('zapas:', n)
 open(os.path.join(tu, '../e/rogi.js'), 'w').write('// Położenie ekranów na zdjęciach telefonów, w ułamkach szerokości i wysokości (zapisuje zrodla/obrazy.py)\nconst ROGI = ' + json.dumps(rogi) + ';\n')
