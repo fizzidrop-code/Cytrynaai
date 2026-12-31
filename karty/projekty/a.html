@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wersja A: Żółta lada</title>
+<link rel="stylesheet" href="fonty.css"><link rel="stylesheet" href="karty.css">
+<style>
+:root{color-scheme:dark;--tlo-str:#15170F;--tekst-str:#F7F6E4;--akcent:#FFE03D;--pow:#272A1B;--cichy:#C2C2A9}
+body{margin:0;background:var(--tlo-str);color:var(--tekst-str);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:125%;font-weight:800;line-height:1;letter-spacing:-.035em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.300vw,84px)}h2{font-size:clamp(32px,4.600vw,68px)}h3{font-size:clamp(23px,2.300vw,34px);line-height:1.08}
+p{margin:0;max-width:36em}a{color:inherit}
+.sr{width:min(1320px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--akcent);outline-offset:3px}
+.guzik{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;background:var(--akcent);color:var(--tlo-str);font:inherit;font-weight:700;border:0;border-radius:10px;text-decoration:none;cursor:pointer}
+.guzik:active{transform:translateY(1px)}
+/* Pierwszy ekran: żółte pole dochodzi do krawędzi, telefon stoi na granicy kolorów */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0 0 0 58%;background:var(--akcent)}
+.hero nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.marka{font-stretch:125%;font-weight:800;font-size:21px;letter-spacing:-.03em;text-decoration:none}
+nav .linki{display:flex;gap:28px;align-items:center;color:var(--tlo-str);font-weight:600}
+nav .linki a{text-decoration:none;padding:12px 0}nav .linki a:hover{text-decoration:underline}
+.hero .uk{position:relative;display:grid;grid-template-columns:58fr 42fr;min-height:min(780px,calc(100vh - 90px))}
+.hero .txt{align-self:center;padding:30px 7% 90px 0;display:grid;gap:28px;justify-items:start}
+.hero .txt p{font-size:clamp(18px,1.500vw,21px);color:var(--cichy);max-width:27em}
+.hero .scena{display:grid;justify-items:center;align-content:start;padding-top:14px;position:relative}
+.hero .telefon{--w:clamp(300px,27vw,384px)}
+.hero .scena>div{height:min(690px,calc(100vh - 100px));min-height:560px}
+.proba{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 10px 30px rgb(0 0 0/.35);z-index:4}
+.proba:active{transform:translate(-50%,1px)}.proba:focus-visible{outline-color:#fff}
+section{padding:clamp(84px,11vw,168px) 0}
+/* Kroki */
+.krok{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,100px);align-items:center;margin-top:clamp(56px,7vw,110px)}
+.krok:nth-child(odd) .obr{order:2}
+.krok .obr{background:var(--pow);border-radius:28px;height:clamp(380px,40vw,540px);display:grid;justify-items:center;align-items:center;overflow:hidden}
+.krok .obr.zolty{background:var(--akcent)}
+.krok .obr.dol{align-items:start;padding-top:52px}
+.krok .plakat{--w:clamp(230px,23vw,310px);transform:rotate(-4deg)}.krok .telefon{--w:clamp(255px,24vw,320px)}
+.krok .t{display:grid;gap:16px}.krok .t p{color:var(--cichy);font-size:19px;max-width:25em}
+.krok .t b{font-stretch:125%;font-weight:800;font-size:clamp(76px,9vw,140px);line-height:.8;color:var(--akcent);letter-spacing:-.06em}
+/* Portfel */
+.portfel{background:var(--pow)}
+.portfel .sr{display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(36px,7vw,120px);align-items:center}
+.portfel .t{display:grid;gap:24px;justify-items:start}.portfel .t p{color:var(--cichy);font-size:19px}
+.stos{position:relative;overflow:hidden;border-radius:20px;--s:min(400px,calc(100vw - 40px));width:var(--s);height:calc(var(--s)*1.720);margin-inline:auto}
+.stos button{position:absolute;inset:0 0 auto;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:20px;transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.stos .karta{--w:var(--s)}
+/* Dla firmy */
+.lista{display:grid;grid-template-columns:5fr 7fr;gap:clamp(36px,6vw,100px)}
+.lista dl{margin:0}.lista dl div{padding:26px 0;border-top:2px solid var(--pow)}.lista dl div:first-child{border:0;padding-top:0}
+dt{font-stretch:125%;font-weight:750;font-size:clamp(20px,1.800vw,26px);letter-spacing:-.02em;margin-bottom:6px}dd{margin:0;color:var(--cichy);max-width:34em}
+/* Kontakt */
+.kontakt{background:var(--akcent);color:var(--tlo-str)}
+.kontakt :focus-visible{outline-color:var(--tlo-str)}
+.kontakt .sr{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,100px)}
+.kontakt .t{display:grid;gap:20px;align-content:start}.kontakt .t p{font-size:19px;max-width:24em}
+form{display:grid;gap:18px}label{display:grid;gap:6px;font-weight:650}
+input,textarea{width:100%;font:inherit;font-weight:450;font-size:17px;color:var(--tlo-str);background:#FFF3A8;border:2px solid var(--tlo-str);border-radius:10px;padding:14px 15px}
+form .guzik{background:var(--tlo-str);color:var(--akcent);justify-content:center}form small{font-size:14px}[role=status]{font-weight:650}[role=status]:empty{display:none}
+footer{padding:44px 0}footer .sr{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:center;color:var(--cichy);font-size:15px}
+@media(max-width:820px){
+ .hero::before{inset:auto 0 0;height:500px}
+ nav .linki{color:var(--tekst-str)}nav .linki a:not(:last-child){display:none}
+ .hero .uk,.krok,.portfel .sr,.lista,.kontakt .sr{grid-template-columns:minmax(0,1fr)}
+ .hero .txt{padding:26px 0 44px;gap:22px}.hero .scena{padding:0}.hero .scena>div{height:560px}.hero .telefon{--w:308px}
+ .krok:nth-child(odd) .obr{order:0}.krok .obr{height:400px;border-radius:22px}
+}
+</style></head><body>
+<header class="hero"><div class="sr">
+ <nav aria-label="Główna"><a class="marka" href="#gora" id="gora">Stempelek</a><span class="linki"><a href="#jak">Jak działa</a><a href="#karty">Karty</a><a href="#kontakt">Napisz</a></span></nav>
+ <div class="uk"><div class="txt"><h1>Karta, której klient nie zostawi w&nbsp;domu</h1><p>Projektuję karty stałego klienta dla lokalnych firm. Twój klient skanuje kod przy kasie i&nbsp;ma kartę w&nbsp;Apple Wallet albo Google Wallet.</p><a class="guzik" href="#kontakt">Zamów kartę dla swojej firmy</a></div>
+ <div class="scena"><div id="demo" data-telefon="bubble" data-n="6" data-os="apple"></div><button class="guzik proba" id="dodaj">Dodaj pieczątkę</button><span class="ukryte" role="status" id="stan"></span></div></div>
+</div></header>
+<main>
+<section id="jak"><div class="sr"><h2>Trzy ruchy przy kasie</h2><div>
+ <div class="krok"><div class="obr zolty"><div data-plakat="bubble"></div></div><div class="t"><b>1</b><h3>Klient skanuje kod</h3><p>Plakat z&nbsp;kodem QR stoi przy kasie. Wystarczy aparat w&nbsp;telefonie, niczego nie trzeba instalować.</p></div></div>
+ <div class="krok"><div class="obr dol"><div data-telefon="sushi" data-n="1" data-os="google"></div></div><div class="t"><b>2</b><h3>Dodaje kartę do telefonu</h3><p>Karta trafia do portfela, obok kart płatniczych i&nbsp;biletów. Po zmianie telefonu da się ją odzyskać.</p></div></div>
+ <div class="krok"><div class="obr dol zolty"><div data-obsluga="masaz" data-n="4"></div></div><div class="t"><b>3</b><h3>Obsługa dodaje pieczątkę</h3><p>Pracownik skanuje kartę klienta swoim telefonem i&nbsp;naciska jeden przycisk. Przy pełnej karcie wydaje nagrodę.</p></div></div>
+</div></div></section>
+<section class="portfel" id="karty"><div class="sr"><div class="t"><h2>Każda firma ma własną kartę</h2><p>Nie ma tu szablonów. Kolory, pieczątki i&nbsp;tło rysuję pod Twoje logo i&nbsp;to, co sprzedajesz. Dotknij karty, żeby ją wyjąć.</p><p>Firmy na kartach są wymyślone.</p></div><div class="stos" id="stos"></div></div></section>
+<section><div class="sr lista"><h2>Co dostajesz</h2><dl>
+ <div><dt>Projekt karty</dt><dd>Przygotowuję go od zera. Ty wysyłasz logo i&nbsp;mówisz, co ma być nagrodą.</dd></div>
+ <div><dt>Plakat z&nbsp;kodem QR</dt><dd>Gotowy do druku, w&nbsp;tym samym stylu co karta.</dd></div>
+ <div><dt>Konta dla pracowników</dt><dd>Pieczątkę doda tylko zalogowana osoba z&nbsp;Twojej firmy. Historia pokazuje, kto i&nbsp;kiedy to zrobił.</dd></div>
+ <div><dt>Mało danych, mniej kłopotu</dt><dd>Karta zbiera tylko to, co potrzebne do działania. Klient może usunąć swoje dane.</dd></div></dl></div></section>
+<section class="kontakt" id="kontakt"><div class="sr"><div class="t"><h2>Opowiedz mi o&nbsp;swojej firmie</h2><p>Napisz, co sprzedajesz i&nbsp;jaką nagrodę chcesz dawać. Odpiszę z&nbsp;propozycją karty i&nbsp;wyceną.</p></div>
+<form><label>Imię<input id="imie" name="imie" autocomplete="given-name" required></label><label>Nazwa firmy<input id="firma" name="firma" autocomplete="organization" required></label><label>E-mail lub telefon<input id="kont" name="kontakt" required></label><label>Wiadomość<textarea id="wiad" name="wiadomosc" rows="4"></textarea></label><button class="guzik">Wyślij zgłoszenie</button><small>Użyję tych danych tylko po to, żeby Ci odpisać.</small><p role="status"></p></form></div></section>
+</main><footer><div class="sr"><span class="marka">Stempelek</span><span>Polityka prywatności</span></div></footer>
+<script src="karty.js"></script><script>
+{ // Klikana karta na pierwszym ekranie
+  const el = document.getElementById('demo'), b = document.getElementById('dodaj'), s = document.getElementById('stan');
+  b.addEventListener('click', () => {
+    const pelna = +el.dataset.n === 10; el.dataset.n = pelna ? 0 : +el.dataset.n + 1; rysuj(el, !pelna);
+    b.textContent = +el.dataset.n === 10 ? 'Wydaj nagrodę' : 'Dodaj pieczątkę'; s.textContent = `${el.dataset.n} z 10 pieczątek`;
+  });
+  // Stos kart jak w portfelu: wybrana na wierzchu, reszta wsunięta pod spód
+  const st = document.getElementById('stos'), stan = { bubble: 7, sushi: 5, masaz: 6 }; let kol = ['bubble', 'sushi', 'masaz'];
+  st.innerHTML = kol.map(id => `<button data-id="${id}" aria-label="Pokaż kartę: ${FIRMY[id].nazwa}">${karta(id, stan[id])}</button>`).join('');
+  const uloz = () => kol.forEach((id, i) => { const x = st.querySelector(`[data-id=${id}]`); x.style.zIndex = i ? i + 1 : 1; x.style.transform = `translateY(calc(var(--s)*${[0, 1.400, 1.560][i]}))`; x.setAttribute('aria-pressed', !i); });
+  st.addEventListener('click', e => { const id = e.target.closest('button')?.dataset.id; if (id) { kol = [id, ...kol.filter(k => k !== id)]; uloz(); } }); uloz();
+}
+</script></body></html>

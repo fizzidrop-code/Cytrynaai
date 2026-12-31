@@ -1,0 +1,68 @@
+/* Karty, telefony i plakaty wspólne dla trzech wersji. Rozmiar ustawia --w, reszta skaluje się w em. */
+*{box-sizing:border-box;min-width:0}
+.karta,.telefon,.plakat{--w:300px;font-family:'Instrument Sans',system-ui,sans-serif;line-height:1.2;text-align:left;flex:none}
+.karta{width:var(--w);font-size:calc(var(--w)/20);background:var(--tlo);color:var(--tekst);border-radius:.85em;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),0 1px 2px rgb(0 0 0/.25),0 1.2em 2.4em -.8em rgb(0 0 0/.45)}
+.karta svg{display:block}
+.k-gora{display:flex;align-items:center;gap:.55em;padding:.8em 1em .75em}
+.k-logo{width:1.9em;height:1.9em;flex:none}
+.k-nazwa{font-weight:650;font-size:1.08em;letter-spacing:-.01em;flex:1;white-space:nowrap}
+.k-licz{text-align:right}
+.k-et{display:block;font-size:.62em;font-weight:600;opacity:.75;margin-bottom:.15em}
+.k-wart{font-size:1.02em;font-weight:550;letter-spacing:-.01em}
+.k-licz .k-wart{font-size:1.25em;font-variant-numeric:tabular-nums}
+.k-pas{position:relative;padding:.95em 1em;overflow:hidden;background:var(--pas)}
+.k-pas>svg{position:absolute;inset:0;width:100%;height:100%}
+.k-siatka{position:relative;display:grid;grid-template-columns:repeat(var(--kol),1fr);gap:.55em .6em;justify-items:center}
+.k-siatka i{display:block;width:100%;max-width:3.6em;aspect-ratio:1;border-radius:50%}
+.k-siatka i svg{width:100%;height:100%;overflow:visible}
+.k-siatka i.jest svg{transform:rotate(var(--r))}
+.k-siatka i.nowa svg{animation:stempel .42s cubic-bezier(.2,1.3,.4,1)}
+@keyframes stempel{from{transform:scale(1.9) rotate(18deg);opacity:0}60%{opacity:1}to{transform:rotate(var(--r))}}
+.k-pola{display:flex;justify-content:space-between;gap:1em;padding:.9em 1em .2em}
+.k-pola>div:last-child{text-align:right;white-space:nowrap}
+.k-qr{display:grid;justify-items:center;padding:1.3em 1em 1.1em}
+.k-qr div{background:#fff;border-radius:.55em;padding:.6em;width:7.6em}
+.k-qr svg{width:100%;color:#111}
+/* Google Wallet: okrągłe logo, duży tytuł, zdjęcie na dole */
+.karta.google{border-radius:1.5em}
+.google .k-gora{padding:.9em 1.1em;border-bottom:1px solid color-mix(in srgb,var(--tekst) 16%,transparent)}
+.google .k-nazwa{font-weight:500;font-size:.95em}
+.google .k-tytul{font-size:1.45em;font-weight:500;letter-spacing:-.015em;padding:.65em .76em .1em}
+.google .k-qr div{border-radius:1em}
+.google .k-qr{padding:1.1em 1em 1.2em}
+/* Telefony */
+.telefon{width:var(--w);font-size:calc(var(--w)/22);aspect-ratio:9/19.2;border-radius:3.3em;padding:.5em;background:#0c0c0d;box-shadow:inset 0 0 0 .12em #5d5d60,inset 0 0 0 .24em #1c1c1e,0 2.6em 4em -1.6em rgb(0 0 0/.55);position:relative}
+.telefon.android{border-radius:2.5em;box-shadow:inset 0 0 0 .1em #4a4d50,0 2.6em 4em -1.6em rgb(0 0 0/.55)}
+.ekran{height:100%;border-radius:2.85em;overflow:hidden;background:#000;color:#fff;position:relative}
+.android .ekran{border-radius:2.05em;background:#f3f4f6;color:#1b1c1e}
+.stan{display:flex;justify-content:space-between;align-items:center;padding:1.05em 1.9em .7em;font-size:.85em;font-weight:650}
+.stan svg{width:3.8em;height:1em}
+.telefon::after{content:'';position:absolute;z-index:3;left:50%;top:1.15em;width:5.6em;height:1.6em;margin-left:-2.8em;border-radius:1em;background:#000}
+.telefon.android::after{width:.95em;height:.95em;margin-left:-.47em;top:1.3em;background:#0c0c0d}
+.pasek{display:flex;justify-content:space-between;align-items:center;padding:.5em 1.1em .9em;font-weight:600}
+.pasek b{font-size:1.5em;letter-spacing:-.02em}
+.ekran .karta{--w:auto;width:calc(100% - .9em);margin:0 auto;font-size:.985em}
+.reszta{position:absolute;inset:auto .45em 0;height:7.4em}
+.reszta i{position:absolute;inset:0;border-radius:.85em;background:#C9402F;box-shadow:0 -1px 0 rgb(255 255 255/.18)}.reszta i+i{top:2.6em;background:#2D6A8E}.reszta i+i+i{top:5.2em;background:#D8D9DC}
+/* Ekran pracownika */
+.obsl{height:100%;display:flex;flex-direction:column;background:#fff;color:#16181a}
+.obsl .stan{color:#16181a}
+.obsl-t{padding:1em 1.3em 0}
+.obsl .obsl-t p{margin:0;font-size:.95em;color:#55595e}
+.obsl-t strong{display:block;font-size:4.6em;font-weight:650;letter-spacing:-.05em;line-height:1;margin:.12em 0 .1em;font-variant-numeric:tabular-nums}
+.obsl-b{padding:1.5em 1em 0;display:grid;gap:.6em;font-weight:650;text-align:center}
+.obsl-b span{padding:1em;border-radius:1em;background:#eceef0}
+.obsl-b span:first-child{background:var(--znak);color:#fff;padding:1.6em 1em;font-size:1.2em}
+.obsl-b span:last-child{color:#6d7277;background:none;box-shadow:inset 0 0 0 1.5px #d5d8db}
+/* Plakat przy kasie */
+.plakat{width:var(--w);font-size:calc(var(--w)/20);aspect-ratio:1/1.414;background:var(--tlo);color:var(--tekst);padding:1.6em 1.5em;display:flex;flex-direction:column;box-shadow:0 2em 3em -1.4em rgb(0 0 0/.5);border-radius:.2em}
+.plakat .k-logo{width:2.6em;height:2.6em}
+.plakat.plakat p{max-width:none;color:inherit;margin:.7em 0 0;font-size:2.15em;line-height:1.02;font-weight:700;letter-spacing:-.035em}
+.plakat .pl-qr{margin-top:auto;display:flex;align-items:flex-end;gap:1em}
+.plakat .pl-qr div{background:#fff;padding:.7em;border-radius:.5em;width:9em;flex:none}
+.plakat .pl-qr svg{display:block;width:100%;color:#111}
+.plakat small{font-size:.95em;line-height:1.25;font-weight:550}
+/* Wspólne zachowanie */
+html{scroll-behavior:smooth}
+.ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

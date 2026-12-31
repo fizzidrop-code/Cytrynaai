@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wersja B: Plakat uliczny</title>
+<link rel="stylesheet" href="fonty.css"><link rel="stylesheet" href="karty.css">
+<style>
+:root{color-scheme:light;--tlo-str:#FFB8D2;--tekst-str:#0C3B2E;--akcent:#FF4B1F;--pow:#0C3B2E;--jasny:#FFF1F6}
+body{margin:0;background:var(--tlo-str);color:var(--tekst-str);font:18px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Big Shoulders','Arial Narrow',sans-serif;font-weight:900;line-height:.93;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(76px,16.200vw,270px)}h2{font-size:clamp(60px,10.500vw,168px)}h3{font-size:clamp(38px,4vw,62px);line-height:.92}
+p{margin:0}a{color:inherit}.sr{width:min(1360px,100% - 36px);margin-inline:auto}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.guzik{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;background:var(--pow);color:var(--tlo-str);font:inherit;font-weight:650;border:0;border-radius:99px;text-decoration:none;cursor:pointer}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.marka{font:900 32px/1 'Big Shoulders',sans-serif;text-decoration:none}nav a:last-child{font-weight:650;padding:12px 0}
+/* Napis na całą szerokość, karty wachlarzem na dole */
+.hero{overflow:hidden;text-align:center}
+.hero h1{padding-top:clamp(20px,2vw,30px)}
+.hero .pod{display:flex;gap:22px 40px;align-items:center;justify-content:center;margin:clamp(26px,3.400vw,54px) auto 0;text-align:left}
+.hero .pod p{max-width:30em;font-size:19px}.hero .pod .guzik{flex:none}
+.wachlarz{position:relative;height:clamp(330px,34vw,500px);margin-top:clamp(36px,3.500vw,56px)}
+.wachlarz>div{position:absolute;left:50%;top:0;transform-origin:50% 130%;animation:rozloz .8s cubic-bezier(.2,.9,.25,1) backwards}
+.wachlarz .karta{--w:clamp(228px,25vw,370px)}
+.wachlarz>div:nth-child(1){transform:translate(-50%,34px) rotate(-19deg)}.wachlarz>div:nth-child(2){transform:translate(-50%,34px) rotate(19deg)}.wachlarz>div:nth-child(3){transform:translate(-50%,10px)}
+@keyframes rozloz{from{transform:translate(-50%,70px) rotate(0)}}
+/* Kroki: trzy pełne pola koloru */
+.kroki{display:grid;grid-template-columns:repeat(3,1fr)}
+.kroki article{padding:clamp(40px,4.500vw,72px) clamp(22px,3vw,48px) 0;display:flex;flex-direction:column;gap:16px;overflow:hidden;height:clamp(680px,58vw,820px)}
+.kroki article:nth-child(1){background:var(--akcent);color:#2B0A00}.kroki article:nth-child(2){background:var(--pow);color:var(--tlo-str)}.kroki article:nth-child(3){background:var(--jasny)}
+.kroki p{max-width:23em}.kroki article>div{margin-top:auto;height:clamp(380px,33vw,470px);display:grid;justify-items:center;align-items:start}
+.kroki .telefon{--w:clamp(250px,22vw,310px)}.kroki .plakat{--w:clamp(240px,21vw,300px);transform:rotate(3deg)}
+.jak{background:var(--tlo-str);padding:clamp(80px,10vw,150px) 0 clamp(36px,5vw,70px)}
+/* Sekcja przebiera się w kolory wybranej firmy */
+.przyklady{background:var(--f-tlo);color:var(--f-tekst);transition:background .45s,color .45s;padding:clamp(76px,9vw,140px) 0}
+.przyklady .sr{display:grid;grid-template-columns:1fr auto;gap:36px clamp(32px,6vw,100px);align-items:center}
+.przyklady .t{display:grid;gap:28px;justify-items:start}.przyklady p{max-width:29em}
+.wybor{display:flex;flex-wrap:wrap;gap:10px}.wybor button{min-height:52px;padding:0 24px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.wybor button[aria-pressed=true]{background:var(--f-tekst);color:var(--f-tlo)}
+.przyklady .telefon{--w:clamp(290px,27vw,372px)}
+/* Obietnice jako duży tekst */
+.dla{background:var(--pow);color:var(--tlo-str);padding:clamp(80px,10vw,160px) 0}
+.dla ul{list-style:none;margin:clamp(40px,5vw,80px) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5vw,76px) clamp(30px,8vw,130px)}
+.dla li{display:grid;gap:12px;align-content:start}.dla p{max-width:29em}
+.kontakt{background:var(--akcent);color:#2B0A00;padding:clamp(80px,10vw,150px) 0}
+.kontakt .sr{display:grid;gap:clamp(32px,4vw,60px)}
+form{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 28px}label{display:grid;gap:4px;font-weight:650}.cala{grid-column:1/-1}
+input,textarea{width:100%;font:inherit;font-weight:500;font-size:20px;color:inherit;background:none;border:0;border-bottom:3px solid currentColor;border-radius:0;padding:12px 0;resize:vertical}
+form .stopka{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}form .guzik{background:#2B0A00;color:var(--tlo-str)}[role=status]{font-weight:650}[role=status]:empty{display:none}
+footer{padding:36px 0}footer .sr{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;align-items:center}
+@media(max-width:820px){
+ .hero{text-align:left}.hero .pod{flex-direction:column;align-items:stretch}.wachlarz{height:350px}
+ .kroki,.przyklady .sr,.dla ul,form{grid-template-columns:minmax(0,1fr)}.kroki article{height:auto}.kroki article>div{height:390px;margin-top:26px}
+ .przyklady .telefon{margin-inline:auto}
+}
+</style></head><body>
+<header class="hero"><div class="sr"><nav aria-label="Główna"><a class="marka" href="#gora" id="gora">Stempelek</a><a href="#kontakt">Napisz do mnie</a></nav>
+<h1>Daj im powód, żeby wrócili</h1>
+<div class="pod"><p>Robię karty stałego klienta dla lokalnych firm. Pieczątki zbierają się w&nbsp;telefonie, w&nbsp;Apple Wallet albo Google Wallet.</p><a class="guzik" href="#kontakt">Zamów swoją kartę</a></div></div>
+<div class="wachlarz"><div data-karta="sushi" data-n="5" data-os="apple"></div><div data-karta="masaz" data-n="4" data-os="apple"></div><div data-karta="bubble" data-n="9" data-os="apple"></div></div></header>
+<main>
+<div class="jak"><div class="sr"><h2>Skan, karta, pieczątka</h2></div></div>
+<section class="kroki" aria-label="Jak działa">
+<article><h3>1. Klient skanuje kod przy kasie</h3><p>Zwykłym aparatem. Bez aplikacji i&nbsp;bez zakładania konta z&nbsp;hasłem.</p><div><div data-plakat="masaz"></div></div></article>
+<article><h3>2. Karta ląduje w&nbsp;telefonie</h3><p>Ma ją w&nbsp;tym samym miejscu co bilety i&nbsp;karty płatnicze. Zmieni telefon, to ją odzyska.</p><div><div data-telefon="bubble" data-n="1" data-os="google"></div></div></article>
+<article><h3>3. Obsługa dodaje pieczątkę</h3><p>Pracownik skanuje kartę i&nbsp;naciska jeden przycisk. Pełna karta zamienia się w&nbsp;nagrodę.</p><div><div data-obsluga="sushi" data-n="5"></div></div></article></section>
+<section class="przyklady" id="przyklady"><div class="sr"><div class="t"><h2 id="p-tytul"></h2><p id="p-opis" aria-live="polite"></p><div class="wybor" role="group" aria-label="Wybierz przykład"><button data-f="bubble">Bubble tea</button><button data-f="sushi">Sushi</button><button data-f="masaz">Masaże</button></div><p>To wymyślone firmy. Kartę dla Twojej narysuję od zera.</p></div><div id="p-tel" data-telefon="sushi" data-n="6" data-os="apple"></div></div></section>
+<section class="dla"><div class="sr"><h2>Ty pracujesz. Karta liczy.</h2><ul>
+<li><h3>Projekt robię ja</h3><p>Wysyłasz logo i&nbsp;wybierasz nagrodę. Nie musisz niczego składać w&nbsp;kreatorze.</p></li>
+<li><h3>Plakat gotowy do druku</h3><p>Z Twoim kodem QR, w&nbsp;stylu pasującym do karty.</p></li>
+<li><h3>Pieczątki tylko od obsługi</h3><p>Każdy pracownik ma swoje konto. Widać, kto i&nbsp;kiedy dodał pieczątkę.</p></li>
+<li><h3>Minimum danych</h3><p>Karta zbiera tylko to, co niezbędne. Klient może usunąć swoje dane.</p></li></ul></div></section>
+<section class="kontakt" id="kontakt"><div class="sr"><h2>To jaka będzie Twoja nagroda?</h2>
+<form><label>Imię<input id="imie" name="imie" autocomplete="given-name" required></label><label>Nazwa firmy<input id="firma" name="firma" autocomplete="organization" required></label><label>E-mail lub telefon<input id="kont" name="kontakt" required></label><label class="cala">Co sprzedajesz i&nbsp;co chcesz dawać w&nbsp;nagrodę?<textarea id="wiad" name="wiadomosc" rows="2"></textarea></label><div class="cala stopka"><button class="guzik">Wyślij zgłoszenie</button><span>Użyję tych danych tylko po to, żeby Ci odpisać.</span></div><p class="cala" role="status"></p></form></div></section>
+</main><footer><div class="sr"><span class="marka">Stempelek</span><span>Polityka prywatności</span></div></footer>
+<script src="karty.js"></script><script>
+{ const s = document.getElementById('przyklady'), tel = document.getElementById('p-tel'), ile = { bubble: 7, sushi: 6, masaz: 6 };
+  const T = { bubble: ['Dziesięć kubków, kolejny gratis', 'Pieczątka to kubek ze słomką, a w tle pływają perły tapioki.'], sushi: ['Osiem wizyt, zestaw maki', 'Pieczątka to maki widziane z góry, a tło to japoński wzór fal.'], masaz: ['Pół godziny spokoju w prezencie', 'Pieczątka to ułożone kamienie, a tło to łagodne wzgórza.'] };
+  const pokaz = id => { const f = FIRMY[id]; s.style.setProperty('--f-tlo', f.tlo); s.style.setProperty('--f-tekst', f.tekst);
+    document.getElementById('p-tytul').textContent = T[id][0]; document.getElementById('p-opis').textContent = T[id][1];
+    tel.dataset.telefon = id; tel.dataset.n = ile[id]; rysuj(tel); s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === id)); };
+  s.addEventListener('click', e => { const id = e.target.closest('[data-f]')?.dataset.f; if (id) pokaz(id); }); pokaz('sushi'); }
+</script></body></html>
