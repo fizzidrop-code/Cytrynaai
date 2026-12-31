@@ -1,0 +1,15 @@
+"""Zamienia rendery PNG na WebP dla stron, przycina telefony E i zapisuje rogi ekranów. Użycie: python obrazy.py <folder pełnych> <folder zapasowy>"""
+import sys, os, json, glob
+from PIL import Image
+tu = os.path.dirname(os.path.abspath(__file__)); cel = os.path.join(tu, '../wspolne/obrazy'); A, B = sys.argv[1:3]; rogi = {}
+for n in sorted({os.path.basename(p)[:-4] for d in (A, B) for p in glob.glob(d + '/*.png')} - {'d_widok'}):
+    skad = A if os.path.exists(f'{A}/{n}.png') else B; m = Image.open(f'{skad}/{n}.png')
+    if n in ('e_obsluga', 'e_klient', 'e_dodaj'):
+        a = m.getchannel('A').point(lambda v: 255 if v > 8 else 0); x0, y0, x1, y1 = a.getbbox(); W, H = m.size; s = 8 * W // 880
+        # stała proporcja 620:1200, telefon na środku
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; h = max((y1 - y0) + 2 * s, ((x1 - x0) + 2 * s) * 1200 / 620); w = h * 620 / 1200; bx = (round(cx - w / 2), round(cy - h / 2), round(cx + w / 2), round(cy + h / 2)); m = m.crop(bx)
+        k = n[2:]; p = os.path.join(skad, 'rogi.json'); d = json.load(open(p)) if os.path.exists(p) else {}
+        if k in d: rogi[k] = [[round((x * W - bx[0]) / (bx[2] - bx[0]), 5), round((y * H - bx[1]) / (bx[3] - bx[1]), 5)] for x, y in d[k]]
+    m.save(f'{cel}/{n}.webp', quality=88, method=5)
+    if skad == B: print('zapas:', n)
+open(os.path.join(tu, '../e/rogi.js'), 'w').write('// Położenie ekranów na zdjęciach telefonów, w ułamkach szerokości i wysokości (zapisuje zrodla/obrazy.py)\nconst ROGI = ' + json.dumps(rogi) + ';\n')

@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="../wspolne/fonty.css"><link rel="stylesheet" href="../wspolne/ekrany.css"><style>body{margin:0;background:#fff}</style></head><body><div id="x" style="display:inline-block;vertical-align:top"></div><script src="../wspolne/ekrany.js"></script><script>
+// #ekran.firma.liczba.opcja albo #aparat.firma.<adres zdjęcia>.<rogi kodu QR, 8 liczb po przecinku x1000>
+const [e,f,n,o]=location.hash.slice(1).split('.');const x=document.getElementById('x');
+x.innerHTML=e==='plakat'?plakat(f):EKRAN[e](f,e==='aparat'?decodeURIComponent(n).replaceAll('|','.'):+n,{noc:o==='noc',typ:o==='ios'?'ios':undefined});
+if(e==='aparat'){const v=o.split(',').map((q,i)=>q/1000*(i%2?560:393)),p=[0,1,2,3].map(i=>[v[2*i],v[2*i+1]]),m=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+document.querySelector('[data-ramka]').setAttribute('d',p.map((c,i)=>{const a=m(c,p[(i+3)%4],.24),b=m(c,p[(i+1)%4],.24);return`M${a}L${c}L${b}`}).join(''))}
+</script></body></html>

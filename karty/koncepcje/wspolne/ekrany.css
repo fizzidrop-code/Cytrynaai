@@ -1,0 +1,75 @@
+/* Ekrany telefonów i plakaty. Stałe wymiary w px; strona skaluje całość przekształceniem. */
+.ekr,.plk,.kr{box-sizing:border-box;text-align:left;line-height:1.25;letter-spacing:0}
+.ekr *,.plk *,.kr *{box-sizing:border-box;min-width:0;margin:0}
+.ekr{position:relative;overflow:hidden;width:393px;height:852px;font-family:Inter,system-ui,sans-serif;font-size:16px;background:#fff;color:#111}
+.ekr.and{width:412px;height:917px;font-family:Roboto,system-ui,sans-serif}
+.ekr svg{display:block}
+.ekr.noc{background:#000;color:#fff}
+.pas-st{height:59px;padding:21px 34px 0 50px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:17px}
+.and .pas-st{height:48px;padding:10px 24px 0;font-size:15px;font-weight:500}
+.wyspa{position:absolute;z-index:5;left:50%;top:12px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+.and .wyspa{width:24px;height:24px;margin-left:-12px;top:14px;border-radius:50%}
+.dol-kr{position:absolute;left:50%;bottom:8px;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:currentColor;z-index:4}
+/* Portfel */
+.w-gora{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 14px;font-size:17px;font-weight:500}
+.w-gora i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgb(127 127 135/.2)}
+.w-stos{position:absolute;left:8px;right:8px;bottom:0;height:74px}
+.w-stos b{position:absolute;inset:0;border-radius:13px;background:#b9bcc2;box-shadow:0 -1px 3px rgb(0 0 0/.18)}
+.w-stos b+b{top:22px;background:#8d9299}.w-stos b+b+b{top:44px;background:#d5d7da}
+/* Karta Apple */
+.kr{width:377px;margin:0 auto;border-radius:13px;overflow:hidden;background:var(--tlo);color:var(--tekst);font-family:Inter,system-ui,sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 22px -8px rgb(0 0 0/.35)}
+.kr-g{display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 15px}
+.lg{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.lg svg{flex:none}
+.lg-kulka b{font:600 25px/1 Fredoka,sans-serif;letter-spacing:-.2px}
+.lg-rolek b{font:400 17.500px/1 'Dela Gothic One',sans-serif;letter-spacing:.1px}
+.lg-spokoj b{font:400 25px/1 Marcellus,serif;letter-spacing:.4px}
+.et{display:block;font-size:11.500px;font-weight:500;opacity:.72;margin-bottom:2px}
+.wr{display:block;font-size:17px;font-weight:450;letter-spacing:-.2px;white-space:nowrap}
+.pr{text-align:right}.kr-g .wr{font-size:20px;font-variant-numeric:tabular-nums}
+.kr-p{display:flex;justify-content:space-between;padding:13px 15px 0}
+.kr-q{display:grid;justify-items:center;padding:24px 0 22px}
+.kr-q span{display:block;background:#fff;border-radius:9px;padding:12px;width:158px;color:#111}
+.kr-q small{font-size:12px;margin-top:8px;opacity:.75}
+.kr svg.ps{width:100%;height:auto}
+/* Karta Google */
+.gk{margin:4px 14px 0;border-radius:26px;overflow:hidden;background:var(--tlo);color:var(--tekst);box-shadow:0 1px 3px rgb(0 0 0/.22)}
+.gk-g{display:flex;align-items:center;gap:12px;padding:16px 20px 14px;border-bottom:1px solid color-mix(in srgb,var(--tekst) 14%,transparent);font-size:16px}
+.gk-t{font-size:25px;font-weight:400;padding:16px 20px 0;letter-spacing:-.2px}
+.gk .kr-p{padding:16px 20px 0}.gk .wr{font-size:18px;font-weight:400}
+.gk .kr-q{padding:22px 0 24px}.gk .kr-q span{border-radius:16px;padding:16px;width:176px}
+.gk svg.ps{width:100%;height:auto}
+/* Pracownik */
+.ob{height:100%;display:flex;flex-direction:column;background:#fff;color:#16181b}
+.ob-g{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid #e7e8ea;font-size:15px;color:#5c6167}
+.ob-s{padding:30px 22px 0}
+.ob-s p{font-size:17px;color:#5c6167}
+.ob-l{font-size:76px;font-weight:600;letter-spacing:-3.500px;line-height:1;margin:8px 0 18px;font-variant-numeric:tabular-nums}
+.ob-l small{font-size:34px;font-weight:500;letter-spacing:-1px;color:#8b9096;margin-left:8px}
+.ob-r{display:flex;gap:7px;margin:22px 0 0}.ob-r i{flex:1;height:10px;border-radius:5px;background:#e4e6e8}.ob-r i.jest{background:var(--znak)}
+.ob-b{padding:34px 22px 0;display:grid;gap:12px}
+.ob-b button,.ob-b span{display:grid;place-items:center;width:100%;border:0;border-radius:18px;font:600 19px/1 inherit;font-family:inherit;font-size:19px;font-weight:600;height:62px;background:#f0f1f3;color:#16181b}
+.ob-b .gl{height:104px;background:var(--znak);color:#fff;font-size:25px;letter-spacing:-.3px}
+.ob-b .ns{color:#a2a6ab}
+.ob-h{margin-top:auto;padding:0 22px 44px;font-size:15px;color:#5c6167;display:grid;gap:9px}.ob-h div{display:flex;justify-content:space-between}
+/* Strona po skanie */
+.dd{height:100%;background:var(--tlo);color:var(--tekst);display:flex;flex-direction:column}
+.dd-a{margin:4px 16px 0;height:44px;border-radius:14px;background:color-mix(in srgb,var(--tekst) 9%,transparent);display:grid;place-items:center;font-size:15px}
+.dd h4{font-size:32px;line-height:1.12;letter-spacing:-.8px;font-weight:600;padding:30px 24px 0}
+.dd p{padding:12px 24px 0;font-size:17px;line-height:1.4;opacity:.82}
+.dd .mini{height:300px;margin-top:28px;clip-path:inset(-40px -40px 0);display:grid;justify-items:center}
+.dd .mini .kr{zoom:.84;box-shadow:0 16px 40px -14px rgb(0 0 0/.5)}
+.dd-b{margin-top:auto;padding:0 20px 42px;display:grid;gap:12px;text-align:center;font-size:14px}
+.dd-b b{display:flex;align-items:center;justify-content:center;gap:11px;height:60px;border-radius:14px;background:#000;color:#fff;font-size:18px;font-weight:500}
+/* Aparat */
+.ap{height:100%;background:#000;color:#fff}.ap-w{position:absolute;left:0;right:0;top:96px;height:560px;overflow:hidden;background:#777 center/cover}
+.ap-r{position:absolute;inset:0;width:100%;height:100%}
+.ap-c{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#FFD60A;color:#111;border-radius:99px;padding:11px 19px;font-size:16px;font-weight:600;white-space:nowrap}
+.ap-s{position:absolute;left:50%;bottom:66px;width:74px;height:74px;margin-left:-37px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
+/* Blokada */
+.bl{height:100%;background:var(--bt);color:#fff}.bl-z{text-align:center;padding-top:34px;font-size:21px;font-weight:500}.bl-z b{display:block;font-size:98px;font-weight:600;letter-spacing:-4px;line-height:1}
+.bl-p{position:absolute;left:12px;right:12px;bottom:118px;background:rgb(255 255 255/.88);color:#111;border-radius:24px;padding:14px;display:flex;gap:12px;align-items:center;font-size:15.500px;line-height:1.3}.bl-p b{font-weight:600;display:flex;justify-content:space-between}.bl-p b i{font-style:normal;font-weight:400;opacity:.55}.bl-p>div{flex:1}
+/* Plakaty A5, 740 x 1050 */
+.plk{position:relative;width:740px;height:1050px;overflow:hidden;background:var(--tlo);color:var(--tekst);font-family:Inter,sans-serif}
+.plk .lg{transform-origin:0 0}.plk h4{font-weight:400}
+.plk .q{background:#fff;color:#111;border-radius:22px;padding:24px}
