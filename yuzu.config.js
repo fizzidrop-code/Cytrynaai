@@ -9,6 +9,10 @@ window.YUZU = {
   // Więcej = dłuższa pamięć, ale też więcej zajętej pamięci karty.
   memory: 8192,
 
+  // Wczytuje model od razu po otwarciu Yuzu, więc pierwsza odpowiedź przychodzi szybciej.
+  // Wpisz false, jeśli chcesz trzymać Yuzu otwarte w czasie gry.
+  preload: true,
+
   // Mikrofon. Model pobiera się raz, potem działa bez internetu.
   // Wolno zamienia mowę na tekst? Wpisz "onnx-community/whisper-base": szybszy, ale częściej się myli.
   voice: { model: "onnx-community/whisper-small", language: "polish" },

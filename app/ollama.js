@@ -7,6 +7,22 @@ export async function installedModels(base) {
 
 export const hasModel = (names, wanted) => names.includes(wanted.includes(":") ? wanted : `${wanted}:latest`);
 
+// Czy model jest już w pamięci, czy dopiero się wczytuje.
+export async function isLoaded(base, model) {
+  const res = await fetch(`${base}/api/ps`);
+  return !res.ok || hasModel((await res.json()).models.map((m) => m.name), model);
+}
+
+// Zapytanie bez treści tylko wczytuje model. Pamięć musi być ta sama co w rozmowie, inaczej wczyta się drugi raz.
+const KEEP = "15m";
+export const warmUp = (base, { model, memory, signal }) =>
+  fetch(`${base}/api/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal,
+    body: JSON.stringify({ model, stream: false, keep_alive: KEEP, options: { num_ctx: memory } }),
+  });
+
 // Ollama wysyła jeden obiekt JSON na linię; linia może przyjść w kawałkach.
 export async function* readLines(stream) {
   const reader = stream.getReader();
@@ -32,6 +48,7 @@ export async function* chat(base, { mode, memory, messages, signal }) {
       messages: [{ role: "system", content: mode.character }, ...messages.map(({ role, content }) => ({ role, content }))],
       stream: true,
       think: false,
+      keep_alive: KEEP,
       options: { num_ctx: memory, temperature: mode.temperature },
     }),
   });

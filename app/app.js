@@ -1,6 +1,6 @@
 import { renderMarkdown } from "./markdown.js";
 import { icon } from "./icons.js";
-import { chat as askModel, hasModel, installedModels } from "./ollama.js";
+import { chat as askModel, hasModel, installedModels, isLoaded, warmUp } from "./ollama.js";
 import { previewChat } from "./preview.js";
 import { pageFrom } from "./page.js";
 import { createVoice, insertAt } from "./voice.js";
@@ -128,7 +128,7 @@ function fillReply(node, message) {
   const live = running?.reply === message;
   const text = el("div", { className: live ? "text live" : "text" });
   if (message.content) text.innerHTML = renderMarkdown(message.content);
-  else if (live) text.innerHTML = `<div class="thinking">${slice()}<span>Yuzu myśli</span></div>`;
+  else if (live) text.innerHTML = `<div class="thinking">${slice()}<span>${running.loading ? "Wczytuję model do pamięci" : "Yuzu myśli"}</span></div>`;
   if (message.note) text.append(el("p", { className: "note", textContent: message.note }));
   node.replaceChildren(text);
   if (live) return;
@@ -206,6 +206,31 @@ function setConnected(value) {
   $("input").focus();
 }
 
+// Model wczytuje się od razu po otwarciu okna i zmianie trybu, a nie dopiero przy pierwszej wiadomości.
+let warming = null; // { model, abort }
+function warm(model) {
+  if (config.preload === false || running || warming?.model === model) return;
+  warming?.abort.abort();
+  const mine = (warming = { model, abort: new AbortController() });
+  warmUp(config.ollama, { model, memory: config.memory, signal: mine.abort.signal }).catch(() => {
+    if (warming === mine) warming = null; // prawdziwy błąd pokaże się przy wiadomości
+  });
+}
+
+// Póki nie ma odpowiedzi, sprawdza, czy model jeszcze się wczytuje.
+async function watchLoading(run, model) {
+  while (running === run && !run.reply.content) {
+    const loading = !(await isLoaded(config.ollama, model).catch(() => true));
+    if (running !== run || run.reply.content) return;
+    if (loading !== Boolean(run.loading)) {
+      run.loading = loading;
+      if (run.chat === current) drawReply();
+    }
+    if (!loading) return;
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+}
+
 async function checkModel() {
   if (saveFailed) return notice("Pamięć aplikacji jest pełna. Usuń starsze rozmowy, żeby zapisywać nowe.");
   if (!connected) return notice("");
@@ -213,7 +238,10 @@ async function checkModel() {
   try {
     const names = await installedModels(config.ollama);
     if (wanted !== mode().model || !connected) return;
-    if (hasModel(names, wanted)) notice("");
+    if (hasModel(names, wanted)) {
+      notice("");
+      warm(wanted);
+    }
     else notice(`Tryb ${mode().label} potrzebuje modelu ${wanted}. Pobierz go w PowerShellu i wróć tutaj:`, `ollama pull ${wanted}`);
   } catch {
     if (!connected) return;
@@ -383,6 +411,7 @@ async function answer(chat) {
   drawMessages();
   try {
     const { signal } = run.abort;
+    if (connected) watchLoading(run, config.modes[chat.mode].model);
     const pieces = connected
       ? askModel(config.ollama, { mode: config.modes[chat.mode], memory: config.memory, messages: history, signal })
       : previewChat(chat.mode, signal);
