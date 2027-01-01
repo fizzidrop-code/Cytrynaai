@@ -40,6 +40,12 @@ Kulka, Osiem Rolek i Spokój to firmy wymyślone.
 - Ustawienia są w `.env.local`, też poza repozytorium. Wzór jest w `.env.example`.
 - Zapomniane hasło: `npm run nowe-haslo -- LOGIN`.
 
+## Propozycje nowego wyglądu
+
+Adres `/wybor` pokazuje cztery wersje strony: obecną (`/`) i trzy propozycje (`/koncepcja-1`, `/koncepcja-2`, `/koncepcja-3`). Propozycje leżą w `public/koncepcje`, każda w osobnym folderze. Obecna strona to nadal `public/strona.html`.
+
+Zdjęcia są z domeny publicznej (CC0), te same źródła co w `../koncepcje/README.md`. Kroje Ysabeau, Unbounded, Onest, Anybody i Schibsted Grotesk mają licencję OFL.
+
 ## Przed startem w internecie
 
 - Hosting z HTTPS, `ADRES_STRONY` z prawdziwym adresem i baza, która nie znika po restarcie (`BAZA_URL`, `BAZA_TOKEN`).
