@@ -42,7 +42,7 @@ Kulka, Osiem Rolek i Spokój to firmy wymyślone.
 
 ## Propozycje nowego wyglądu
 
-Adres `/wybor` pokazuje cztery wersje strony: obecną (`/`) i trzy propozycje (`/koncepcja-1`, `/koncepcja-2`, `/koncepcja-3`). Propozycje leżą w `public/koncepcje`, każda w osobnym folderze. Obecna strona to nadal `public/strona.html`.
+Adres `/wybor` pokazuje obecną stronę (`/`) i sześć propozycji. `/koncepcja-4`, `/koncepcja-5` i `/koncepcja-6` są w stylu obecnej strony, a `/koncepcja-1`, `/koncepcja-2` i `/koncepcja-3` mają własny wygląd. Propozycje leżą w `public/koncepcje`, każda w osobnym folderze. Obecna strona to nadal `public/strona.html`.
 
 Zdjęcia są z domeny publicznej (CC0), te same źródła co w `../koncepcje/README.md`. Kroje Ysabeau, Unbounded, Onest, Anybody i Schibsted Grotesk mają licencję OFL.
 
