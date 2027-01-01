@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CZAS_NA_COFNIECIE, kartaPoKodzie, kartaPoOdzysku, usunKarte, zalozKarte, zmienKarte } from '../lib/karty';
 import { DZIEN, poczatekDnia } from '../lib/czas';
+import { sprawdzSpojnosc } from '../lib/spojnosc';
 import type { Konto } from '../lib/typy';
 import { swiat } from './pomoc';
 
-let s: Awaited<ReturnType<typeof swiat>>, ola: Konto, marek: Konto, obcy: Konto, admin: Konto, kod: string, odzysk: string, t: number;
+let s: Awaited<ReturnType<typeof swiat>>, ola: Konto, marek: Konto, obcy: Konto, admin: Konto, szef: Konto, kod: string, odzysk: string, t: number;
 beforeEach(async () => {
   s = await swiat();
   ola = (await s.osoba('ola', 'pracownik', s.A.id)).konto; marek = (await s.osoba('marek', 'pracownik', s.A.id)).konto;
-  obcy = (await s.osoba('obcy', 'pracownik', s.B.id)).konto; admin = (await s.osoba('admin', 'admin', null)).konto;
+  obcy = (await s.osoba('obcy', 'pracownik', s.B.id)).konto; admin = (await s.osoba('admin', 'admin', null)).konto; szef = (await s.osoba('szef', 'wlasciciel', s.A.id)).konto;
   ({ kod, odzysk } = await zalozKarte(s.db, s.A)); t = Date.parse('2027-01-15T12:00:00Z');
 });
 const stan = async () => (await kartaPoKodzie(s.db, kod))!;
@@ -54,7 +55,16 @@ describe('cofanie', () => {
     expect((await klik('cofnij')).ok).toBe(false); await klik('dodaj'); expect((await klik('cofnij', marek)).ok).toBe(false);
     t += CZAS_NA_COFNIECIE; expect((await klik('cofnij')).ok).toBe(false); expect((await stan()).pieczatki).toBe(1);
   });
-  it('po wydaniu nagrody nie ma czego cofać', async () => {
+  it('właściciel cofa cudzą pieczątkę przez dobę, pracownik nie', async () => {
+    await klik('dodaj'); t += CZAS_NA_COFNIECIE; expect((await klik('cofnij', marek)).ok).toBe(false); expect((await klik('cofnij', szef)).ok).toBe(true); expect((await stan()).pieczatki).toBe(0);
+    await klik('dodaj'); t += DZIEN; expect((await klik('cofnij', szef)).ok).toBe(false);
+  });
+  it('tylko właściciel cofa nagrodę, a pieczątki i licznik nagród wracają', async () => {
+    for (let i = 0; i < 3; i++) await klik('dodaj'); await klik('nagroda');
+    expect((await klik('cofnij')).ok).toBe(false); const w = await klik('cofnij', szef);
+    expect(w).toMatchObject({ ok: true, stan: { pieczatki: 3, nagrody: 0 } }); expect((await klik('nagroda')).ok).toBe(true); expect(await stan()).toMatchObject({ pieczatki: 0, nagrody: 1 });
+  });
+  it('pracownik po wydaniu nagrody nie ma czego cofać', async () => {
     for (let i = 0; i < 3; i++) await klik('dodaj'); await klik('nagroda'); expect((await klik('cofnij')).ok).toBe(false); expect((await stan()).pieczatki).toBe(0);
   });
 });
@@ -67,6 +77,50 @@ describe('nagroda', () => {
     for (let i = 0; i < 3; i++) await klik('dodaj'); const { wersja } = await stan();
     const w = await Promise.all([ola, marek, ola].map(k => zmienKarte(s.db, k, kod, 'nagroda', wersja, t += 1)));
     expect(w.filter(x => x.ok)).toHaveLength(1); expect((await stan()).nagrody).toBe(1);
+  });
+});
+describe('zmiana zasad w trakcie zbierania', () => {
+  it('rozpoczęta karta kończy na starych zasadach, następna ma nowe', async () => {
+    await klik('dodaj'); await s.db.execute({ sql: 'UPDATE firmy SET prog = 5 WHERE id = ?', args: [s.A.id] });
+    await klik('dodaj'); await klik('dodaj'); expect((await klik('nagroda')).ok).toBe(true); expect((await stan()).prog).toBe(5);
+    for (let i = 0; i < 3; i++) await klik('dodaj'); expect((await klik('nagroda')).ok).toBe(false);
+  });
+  it('pełna karta nie traci nagrody po podniesieniu progu', async () => {
+    for (let i = 0; i < 3; i++) await klik('dodaj'); await s.db.execute('UPDATE firmy SET prog = 12'); expect((await klik('nagroda')).ok).toBe(true);
+  });
+  it('historia pamięta próg z chwili czynności', async () => {
+    await klik('dodaj'); await s.db.execute('UPDATE firmy SET prog = 12'); expect((await s.db.execute('SELECT prog FROM historia')).rows[0].prog).toBe(3);
+  });
+});
+describe('zasady pilnowane przez samą bazę', () => {
+  const baza = (sql: string) => s.db.execute(sql);
+  it('odrzuca przeskok licznika, nagrodę z niepełnej karty i zmianę bez nowej wersji', async () => {
+    await klik('dodaj');
+    for (const x of ['pieczatki = 3, wersja = wersja + 1', 'pieczatki = 0, nagrody = 1, wersja = wersja + 1', 'pieczatki = 2']) await expect(baza('UPDATE karty SET ' + x)).rejects.toThrow('Niedozwolona');
+    expect(await stan()).toMatchObject({ pieczatki: 1, nagrody: 0 });
+  });
+  it('nie zapisze dwóch wpisów dla tego samego stanu karty', async () => {
+    await klik('dodaj'); await expect(baza('INSERT INTO historia (firma_id, karta_id, numer, konto_id, typ, stan, czas, wersja) SELECT firma_id, karta_id, numer, konto_id, typ, stan, czas, wersja FROM historia')).rejects.toThrow('UNIQUE');
+  });
+  it('nie pozwala poprawić ani skasować historii', async () => {
+    await klik('dodaj'); await expect(baza('UPDATE historia SET stan = 9')).rejects.toThrow('Historii'); await expect(baza('DELETE FROM historia')).rejects.toThrow('Historii');
+  });
+  it('wyłączone w tej samej chwili konto nie doda pieczątki', async () => {
+    await baza(`UPDATE konta SET aktywne = 0 WHERE login = 'ola'`); expect((await klik('dodaj')).ok).toBe(false); expect(await historia()).toHaveLength(0);
+  });
+});
+describe('zgodność karty z historią', () => {
+  it('po 400 losowych czynnościach, także wysłanych podwójnie, wszystko się zgadza', async () => {
+    let los = 7; const r = (n: number) => (los = (los * 48271) % 2147483647) % n; const k2 = (await zalozKarte(s.db, s.A)).kod; let udane = 0;
+    for (let i = 0; i < 400; i++) {
+      const k = r(2) ? kod : k2, kto = [ola, marek, szef, obcy][r(4)], co = (['dodaj', 'dodaj', 'dodaj', 'nagroda', 'cofnij'] as const)[r(5)], w = (await kartaPoKodzie(s.db, k))!.wersja;
+      if (i % 90 === 89) await s.db.execute({ sql: 'UPDATE firmy SET prog = ? WHERE id = ?', args: [3 + r(4), s.A.id] });
+      t += 2000; const x = await Promise.all(Array.from({ length: 1 + r(3) }, () => zmienKarte(s.db, kto, k, co, w, t))); const ok = x.filter(y => y.ok).length; expect(ok).toBeLessThanOrEqual(1); udane += ok;
+    }
+    expect(udane).toBeGreaterThan(100); expect(await historia()).toHaveLength(udane); expect(await sprawdzSpojnosc(s.db)).toEqual({ kart: 2, niezgodne: [] });
+  }, 30_000);
+  it('wykrywa kartę, która nie zgadza się z historią', async () => {
+    await klik('dodaj'); await s.db.execute('DROP TRIGGER karty_zasady'); await s.db.execute('UPDATE karty SET pieczatki = 3'); expect((await sprawdzSpojnosc(s.db)).niezgodne).toHaveLength(1);
   });
 });
 describe('uprawnienia', () => {

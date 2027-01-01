@@ -13,10 +13,12 @@ export const kodOdzyskania = () => [1, 2, 3, 4].map(() => znaki(4)).join('-');
 export const czystyKodOdzyskania = (t: string) => (t.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{1,4}/g) ?? []).join('-');
 export const noweHaslo = () => [1, 2, 3].map(() => znaki(4)).join('-');
 
-const licz = (t: string, sol: Buffer) => new Promise<Buffer>((ok, zle) => scrypt(t.normalize('NFKC'), sol, 64, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? zle(e) : ok(k))));
-export async function zahaszuj(t: string) { const sol = randomBytes(16); return `${sol.toString('hex')}:${(await licz(t, sol)).toString('hex')}`; }
+const P = 5;
+const licz = (t: string, sol: Buffer, p: number) => new Promise<Buffer>((ok, zle) => scrypt(t.normalize('NFKC'), sol, 64, { N: 16384, r: 8, p }, (e, k) => (e ? zle(e) : ok(k))));
+export async function zahaszuj(t: string) { const sol = randomBytes(16); return `${sol.toString('hex')}:${(await licz(t, sol, P)).toString('hex')}:${P}`; }
 export async function pasuje(t: string, zapis: string | null) {
   // Przy nieznanym loginie liczymy tak samo długo, żeby czas odpowiedzi nie zdradzał, które loginy istnieją
-  const [sol, hash] = (zapis ?? `${'00'.repeat(16)}:${'00'.repeat(64)}`).split(':');
-  return timingSafeEqual(await licz(t, Buffer.from(sol, 'hex')), Buffer.from(hash, 'hex')) && zapis !== null;
+  // Trzecia część to siła haszowania. Starsze zapisy jej nie mają i dalej działają
+  const [sol, hash, p] = (zapis ?? `${'00'.repeat(16)}:${'00'.repeat(64)}:${P}`).split(':');
+  return timingSafeEqual(await licz(t, Buffer.from(sol, 'hex'), Number(p ?? 1)), Buffer.from(hash, 'hex')) && zapis !== null;
 }

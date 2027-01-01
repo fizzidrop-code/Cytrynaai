@@ -28,12 +28,15 @@ Kulka, Osiem Rolek i Spokój to firmy wymyślone.
 | Konto | Co może |
 |---|---|
 | Administrator | Firmy, wygląd kart, konta, zapytania. Nie dodaje pieczątek |
-| Właściciel | Panel swojej firmy, wyłączanie kont pracowników, pieczątki |
-| Pracownik | Tylko pieczątki i nagrody w swojej firmie |
+| Właściciel | Panel swojej firmy, wyłączanie kont pracowników, pieczątki. Cofa ostatnią operację każdej osoby z ostatnich 24 godzin, także nagrodę |
+| Pracownik | Tylko pieczątki i nagrody w swojej firmie. Cofa własną ostatnią pieczątkę przez 10 minut |
 
 ## Dane
 
 - Baza to jeden plik w folderze `dane`. Zrób jego kopię przed zmianami. Nie trafia do repozytorium.
+- Gdy nowa wersja programu zmienia bazę, sama najpierw robi kopię pliku obok (`.kopia-...`).
+- `npm run sprawdz` porównuje każdą kartę z jej historią. Tylko czyta, niczego nie poprawia.
+- Zmiana liczby pieczątek nie rusza rozpoczętych kart. Kończą się na starych zasadach.
 - Ustawienia są w `.env.local`, też poza repozytorium. Wzór jest w `.env.example`.
 - Zapomniane hasło: `npm run nowe-haslo -- LOGIN`.
 
@@ -41,9 +44,9 @@ Kulka, Osiem Rolek i Spokój to firmy wymyślone.
 
 - Hosting z HTTPS, `ADRES_STRONY` z prawdziwym adresem i baza, która nie znika po restarcie (`BAZA_URL`, `BAZA_TOKEN`).
 - Dane administratora w `ADMINISTRATOR_DANYCH` i polityka prywatności sprawdzona przez prawnika.
-- Plakaty drukuj dopiero wtedy. Kod na plakacie zawiera adres strony.
+- Plakaty drukuj dopiero wtedy. Kod zawiera adres strony, więc dopóki `ADRES_STRONY` jest lokalny, PDF ma napis „PRÓBNY”, a wersja dla drukarni jest zablokowana.
 - Jeszcze nie ma: kart w Apple Wallet i Google Wallet (potrzebne konta Apple i Google) oraz przełączania osób PIN-em na wspólnym tablecie.
 
 ## Testy
 
-`npm test` sprawdza pieczątki, nagrody, uprawnienia, PIN i odzyskiwanie kart.
+`npm test` sprawdza pieczątki, nagrody, uprawnienia, PIN, odzyskiwanie kart, aktualizację starej bazy i kod QR na plakacie.

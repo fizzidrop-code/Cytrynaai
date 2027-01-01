@@ -2,12 +2,14 @@
 import { revalidatePath } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
+import sharp from 'sharp';
 import { baza } from '@/lib/baza';
 import { GODZINA } from '@/lib/czas';
 import { IKONY, NAZWY_IKON } from '@/lib/ikony';
 import { firmaPoId, firmaPoKodzie, kartaPoOdzysku, usunKarte, zalozKarte, zmienKarte, type Akcja, type Wynik } from '@/lib/karty';
-import { czystyLogin, dobryPin, dodajKonto, odblokuj, ustawPin, wlaczKonto, zaDuzoProb, zaloguj, zapiszProbe, zmienHasloNaNowe } from '@/lib/konta';
+import { czystyLogin, dobryPin, dodajKonto, odblokuj, ustawPin, wlaczKonto, zajmijProbe, zaloguj, zmienHasloNaNowe } from '@/lib/konta';
 import { czystyKodOdzyskania, losowyKod } from '@/lib/losowe';
+import { MAX_OBRAZ, MIN_BOK } from '@/lib/obrazy';
 import { bezpiecznaSciezka, ciastko, ciastkoKarty, ip, ROK, sesja, wymagajAdmina, wymagajKonta, wymagajPanelu } from '@/lib/serwer';
 import { CZCIONKI, KOLOR } from '@/lib/wyglad';
 
@@ -39,15 +41,14 @@ export async function nowaKarta(kod: string) {
   const db = await baza(), firma = await firmaPoKodzie(db, kod); if (!firma || !firma.aktywna) notFound();
   const c = await cookies(), moja = c.get(ciastkoKarty(firma.id))?.value, stara = moja ? await kartaPoOdzysku(db, moja) : null;
   if (stara) redirect(`/k/${stara.kod}`);
-  const klucz = 'karta:' + (await ip()); if (await zaDuzoProb(db, klucz, 300, GODZINA)) throw new Error('Za dużo nowych kart');
-  await zapiszProbe(db, klucz);
+  const klucz = 'karta:' + (await ip()); if (!(await zajmijProbe(db, klucz, 300, GODZINA))) throw new Error('Za dużo nowych kart');
   const k = await zalozKarte(db, firma);
   c.set(ciastkoKarty(firma.id), k.odzysk, ciastko(ROK)); redirect(`/k/${k.kod}`);
 }
 export async function odzyskaj(_: Odp, f: FormData): Promise<Odp> {
   const db = await baza(), klucz = 'odzysk:' + (await ip()), kod = czystyKodOdzyskania(tekst(f, 'kod'));
-  if (await zaDuzoProb(db, klucz, 30, GODZINA)) return { blad: 'Za dużo prób. Spróbuj za godzinę.' };
-  const k = await kartaPoOdzysku(db, kod); if (!k) { await zapiszProbe(db, klucz); return { blad: 'Nie ma karty z takim kodem. Sprawdź, czy wszystkie znaki się zgadzają.' }; }
+  if (!(await zajmijProbe(db, klucz, 30, GODZINA))) return { blad: 'Za dużo prób. Spróbuj za godzinę.' };
+  const k = await kartaPoOdzysku(db, kod); if (!k) return { blad: 'Nie ma karty z takim kodem. Sprawdź, czy wszystkie znaki się zgadzają.' };
   (await cookies()).set(ciastkoKarty(k.firma_id), kod, ciastko(ROK)); redirect(`/k/${k.kod}`);
 }
 export async function usunMojaKarte(firmaId: number) {
@@ -59,8 +60,9 @@ export async function usunMojaKarte(firmaId: number) {
 // --- obsługa
 export async function zmien(kod: string, akcja: Akcja, wersja: number): Promise<Wynik> {
   const s = await sesja();
-  if (!s || s.zablokowana) return { ok: false, tekst: 'Logowanie wygasło. Odśwież stronę i zaloguj się jeszcze raz.', stan: null };
-  return zmienKarte(await baza(), s.konto, String(kod), akcja, Number(wersja));
+  if (!s || s.zablokowana || !s.konto.maPin) return { ok: false, tekst: 'Logowanie wygasło. Odśwież stronę i zaloguj się jeszcze raz.', stan: null };
+  if (typeof kod !== 'string' || !['dodaj', 'cofnij', 'nagroda'].includes(akcja) || !Number.isInteger(wersja)) return { ok: false, tekst: 'Nieznana czynność.', stan: null };
+  return zmienKarte(await baza(), s.konto, kod, akcja, wersja);
 }
 export async function otworzKarte(_: Odp, f: FormData): Promise<Odp> {
   await wymagajKonta('/obsluga'); const kod = tekst(f, 'kod', 300).match(/(?:^|\/k\/)([\w-]{22})$/)?.[1];
@@ -74,13 +76,17 @@ const OBRAZY: [string, (b: Uint8Array) => boolean][] = [
 /** Typ pliku poznajemy po zawartości, nie po nazwie */
 async function zapiszObraz(f: FormData, pole: string): Promise<string | null | { blad: string }> {
   const p = f.get(pole); if (!(p instanceof File) || !p.size) return null;
-  if (p.size > 4_000_000) return { blad: 'Obraz może mieć najwyżej 4 MB.' };
+  if (p.size > MAX_OBRAZ) return { blad: 'Obraz może mieć najwyżej 4 MB.' };
   const b = new Uint8Array(await p.arrayBuffer()), typ = OBRAZY.find(([, t]) => t(b))?.[0]; if (!typ) return { blad: 'Obraz musi być plikiem PNG, JPG albo WebP.' };
+  // Uszkodzony albo ogromny plik popsułby kartę i plakat, więc otwieramy go naprawdę
+  const m = await sharp(b, { limitInputPixels: 50_000_000 }).stats().then(() => sharp(b).metadata()).catch(() => null);
+  if (!m) return { blad: 'Tego obrazu nie da się otworzyć. Zapisz go jeszcze raz jako PNG albo JPG.' };
+  if (Math.min(m.width, m.height) < MIN_BOK) return { blad: `Obraz jest za mały. Krótszy bok musi mieć co najmniej ${MIN_BOK} punktów.` };
   const id = losowyKod(); await (await baza()).execute({ sql: 'INSERT INTO pliki VALUES (?, ?, ?)', args: [id, typ, b] }); return id;
 }
 export async function zapiszFirme(id: number | null, _: Odp, f: FormData): Promise<Odp> {
   await wymagajAdmina('/panel'); const db = await baza(), stara = id ? await firmaPoId(db, id) : null; if (id && !stara) notFound();
-  const nazwa = tekst(f, 'nazwa', 40), branza = tekst(f, 'branza', 40), nagroda = tekst(f, 'nagroda', 40), prog = Number(f.get('prog')), limit = Number(f.get('limit_dzienny'));
+  const nazwa = tekst(f, 'nazwa', 40), branza = tekst(f, 'branza', 40), nagroda = tekst(f, 'nagroda', 40), liczba = (n: string) => (/^\d{1,2}$/.test(tekst(f, n)) ? Number(tekst(f, n)) : NaN), prog = liczba('prog'), limit = liczba('limit_dzienny');
   const [tlo, kt, znak] = ['tlo', 'tekst', 'znak'].map(n => tekst(f, n)), ikona = tekst(f, 'ikona'), czcionka = tekst(f, 'czcionka');
   if (!nazwa || !branza || !nagroda) return { blad: 'Wpisz nazwę, branżę i nagrodę.' };
   if (!Number.isInteger(prog) || prog < 3 || prog > 12) return { blad: 'Liczba pieczątek musi być od 3 do 12.' };
@@ -88,10 +94,13 @@ export async function zapiszFirme(id: number | null, _: Odp, f: FormData): Promi
   if (![tlo, kt, znak].every(k => KOLOR.test(k)) || !(ikona in NAZWY_IKON && ikona in IKONY) || !(czcionka in CZCIONKI)) return { blad: 'Sprawdź kolory, pieczątkę i krój liter.' };
   const logo = await zapiszObraz(f, 'logo'), zdjecie = await zapiszObraz(f, 'zdjecie');
   if (logo && typeof logo === 'object') return logo; if (zdjecie && typeof zdjecie === 'object') return zdjecie;
-  const w = [nazwa, branza, nagroda, prog, limit, tlo, kt, znak, ikona, czcionka, logo ?? (f.get('bez_logo') ? null : stara?.logo ?? null), zdjecie ?? stara?.zdjecie ?? null, zdjecie ? 0 : stara?.zdjecie_cale ?? 0];
+  const w = [nazwa, branza, nagroda, prog, limit, tlo, kt, znak, ikona, czcionka, logo ?? (f.get('bez_logo') ? null : stara?.logo ?? null), zdjecie ?? (f.get('bez_zdjecia') ? null : stara?.zdjecie ?? null), zdjecie || f.get('bez_zdjecia') ? 0 : stara?.zdjecie_cale ?? 0];
   if (stara) {
-    await db.execute({ sql: `UPDATE firmy SET nazwa=?, branza=?, nagroda=?, prog=?, limit_dzienny=?, tlo=?, tekst=?, znak=?, ikona=?, czcionka=?, logo=?, zdjecie=?, zdjecie_cale=?, aktywna=? WHERE id=?`, args: [...w, f.get('aktywna') ? 1 : 0, stara.id] });
-    await db.execute('DELETE FROM pliki WHERE id NOT IN (SELECT logo FROM firmy WHERE logo IS NOT NULL UNION SELECT zdjecie FROM firmy WHERE zdjecie IS NOT NULL)');
+    const zbedne = [stara.logo, stara.zdjecie].filter(p => p && p !== w[10] && p !== w[11]) as string[];
+    await db.batch([{ sql: `UPDATE firmy SET nazwa=?, branza=?, nagroda=?, prog=?, limit_dzienny=?, tlo=?, tekst=?, znak=?, ikona=?, czcionka=?, logo=?, zdjecie=?, zdjecie_cale=?, aktywna=? WHERE id=?`, args: [...w, f.get('aktywna') ? 1 : 0, stara.id] },
+      // Puste karty od razu dostają nową liczbę pieczątek, rozpoczęte kończą na starych zasadach
+      { sql: 'UPDATE karty SET prog = ? WHERE firma_id = ? AND pieczatki = 0', args: [prog, stara.id] },
+      ...zbedne.map(p => ({ sql: 'DELETE FROM pliki WHERE id = ? AND NOT EXISTS (SELECT 1 FROM firmy WHERE logo = ? OR zdjecie = ?)', args: [p, p, p] }))], 'write');
     revalidatePath(`/panel/${stara.id}`, 'layout'); return { ok: 'Zapisane. Klienci widzą nowy wygląd od razu.' };
   }
   const r = await db.execute({ sql: `INSERT INTO firmy (nazwa, branza, nagroda, prog, limit_dzienny, tlo, tekst, znak, ikona, czcionka, logo, zdjecie, zdjecie_cale, kod, utworzono) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, args: [...w, losowyKod(), Date.now()] });

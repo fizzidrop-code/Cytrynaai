@@ -5,13 +5,11 @@ import type { Konto, Rola } from './typy';
 
 export const WAZNOSC_SESJI = 30 * DZIEN, BEZCZYNNOSC = 8 * GODZINA, MAX_ZLYCH_PINOW = 5;
 
-/** Ile prób z danym kluczem było w oknie czasu. Zwraca true, gdy za dużo */
-export async function zaDuzoProb(db: Client, klucz: string, ile: number, okno: number, teraz = Date.now()) {
-  const { rows } = await db.execute({ sql: 'SELECT COUNT(*) AS ile FROM proby WHERE klucz = ? AND czas > ?', args: [klucz, teraz - okno] });
-  return Number(rows[0].ile) >= ile;
-}
-export async function zapiszProbe(db: Client, klucz: string, teraz = Date.now()) {
-  await db.batch([{ sql: 'DELETE FROM proby WHERE czas < ?', args: [teraz - DZIEN] }, { sql: 'INSERT INTO proby VALUES (?, ?)', args: [klucz, teraz] }], 'write');
+/** Zajmuje jedną próbę. Liczenie i zapis to jedno polecenie, więc wiele zapytań naraz nie ominie limitu. Zwraca numer próby albo null, gdy było ich za dużo */
+export async function zajmijProbe(db: Client, klucz: string, ile: number, okno: number, teraz = Date.now()): Promise<number | null> {
+  const [, r] = await db.batch([{ sql: 'DELETE FROM proby WHERE czas < ?', args: [teraz - DZIEN] },
+    { sql: 'INSERT INTO proby (klucz, czas) SELECT ?, ? WHERE (SELECT COUNT(*) FROM proby WHERE klucz = ? AND czas > ?) < ?', args: [klucz, teraz, klucz, teraz - okno, ile] }], 'write');
+  return r.rowsAffected ? Number(r.lastInsertRowid) : null;
 }
 
 export const czystyLogin = (t: string) => t.trim().toLowerCase();
@@ -33,13 +31,14 @@ export async function wlaczKonto(db: Client, kontoId: number, aktywne: boolean) 
 
 export async function zaloguj(db: Client, login: string, haslo: string, urzadzenie: string, ip: string, teraz = Date.now()): Promise<{ token: string } | { blad: string }> {
   const l = czystyLogin(login), kl = 'login:' + l, ki = 'ip:' + ip;
-  if (await zaDuzoProb(db, kl, 10, 15 * MINUTA, teraz) || await zaDuzoProb(db, ki, 50, 15 * MINUTA, teraz)) return { blad: 'Za dużo prób. Spróbuj za 15 minut.' };
+  const pi = await zajmijProbe(db, ki, 50, 15 * MINUTA, teraz);
+  if (!pi || !(await zajmijProbe(db, kl, 10, 15 * MINUTA, teraz))) return { blad: 'Za dużo prób. Spróbuj za 15 minut.' };
   const k = (await db.execute({ sql: 'SELECT id, haslo, aktywne FROM konta WHERE login = ?', args: [l] })).rows[0];
-  if (!(await pasuje(haslo.trim(), k ? String(k.haslo) : null)) || !k?.aktywne) { await zapiszProbe(db, kl, teraz); await zapiszProbe(db, ki, teraz); return { blad: 'Zły login albo hasło.' }; }
+  if (!(await pasuje(haslo.trim(), k ? String(k.haslo) : null)) || !k?.aktywne) return { blad: 'Zły login albo hasło.' };
   const token = losowyKod() + losowyKod();
   await db.batch([
     { sql: 'DELETE FROM sesje WHERE wygasa < ?', args: [teraz] },
-    { sql: 'DELETE FROM proby WHERE klucz = ?', args: [kl] },
+    { sql: 'DELETE FROM proby WHERE klucz = ? OR rowid = ?', args: [kl, pi] },
     { sql: 'INSERT INTO sesje (token, konto_id, urzadzenie, utworzono, aktywnosc, wygasa) VALUES (?, ?, ?, ?, ?, ?)', args: [skrot(token), Number(k.id), urzadzenie.slice(0, 60), teraz, teraz, teraz + WAZNOSC_SESJI] },
   ], 'write');
   return { token };

@@ -1,6 +1,6 @@
 import { baza } from '@/lib/baza';
 import { GODZINA } from '@/lib/czas';
-import { zaDuzoProb, zapiszProbe } from '@/lib/konta';
+import { zajmijProbe } from '@/lib/konta';
 import { ip } from '@/lib/serwer';
 
 export async function POST(r: Request) {
@@ -12,8 +12,7 @@ export async function POST(r: Request) {
   const firma = t('firma', 60), imie = t('imie', 60), kontakt = t('kontakt', 120), wiadomosc = t('wiadomosc', 3000);
   if (!firma || !imie || !(/^\S+@\S+\.\S{2,}$/.test(kontakt) || (/^[+\d\s()-]+$/.test(kontakt) && kontakt.replace(/\D/g, '').length >= 9))) return odp(400, 'Uzupełnij nazwę firmy, imię oraz e-mail albo telefon.');
   const db = await baza(), klucz = 'zapytanie:' + (await ip());
-  if (await zaDuzoProb(db, klucz, 10, GODZINA)) return odp(429, 'Za dużo wiadomości. Spróbuj za godzinę.');
-  await zapiszProbe(db, klucz);
+  if (!(await zajmijProbe(db, klucz, 10, GODZINA))) return odp(429, 'Za dużo wiadomości. Spróbuj za godzinę.');
   await db.execute({ sql: 'INSERT INTO zapytania (firma, imie, kontakt, wiadomosc, czas) VALUES (?, ?, ?, ?, ?)', args: [firma, imie, kontakt, wiadomosc, Date.now()] });
   return odp(200, 'Dziękujemy, wiadomość dotarła.');
 }

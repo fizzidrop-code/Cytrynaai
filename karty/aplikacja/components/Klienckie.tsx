@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, useTransi
 import { useFormStatus } from 'react-dom';
 import { zmien, type Odp } from '@/app/akcje';
 import type { Akcja, Stan } from '@/lib/karty';
-import { pieczatek } from '@/lib/wyglad';
+import { mala, pieczatek } from '@/lib/wyglad';
 
 export function Guzik({ children, className = 'guzik', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { pending } = useFormStatus(); return <button type="submit" {...p} className={className} disabled={pending || p.disabled}>{children}</button>;
@@ -25,29 +25,38 @@ export function ResetHasla({ akcja }: { akcja: () => Promise<Odp> }) {
   return pytam ? <span className="pewne">Stare hasło przestanie działać. <button disabled={trwa} onClick={() => start(async () => ustaw(await akcja()))}>Utwórz nowe</button><button onClick={() => pytaj(false)}>Anuluj</button></span> : <button onClick={() => pytaj(true)}>Nowe hasło</button>;
 }
 
+const Znak = ({ ok }: { ok: boolean }) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ok ? 'm5 12.5 4.500 4.500L19 7.500' : 'M12 6.500v7M12 17.500v.01'} /></svg>;
 /** Ekran pracownika po zeskanowaniu karty */
-export function Obsluga({ kod, stan: start, nagroda }: { kod: string; stan: Stan; nagroda: string }) {
-  const [stan, ustaw] = useState(start), [info, powiedz] = useState<{ ok: boolean; tekst: string } | null>(null), [zajete, zajmij] = useState(false), [pewne, pytaj] = useState(false);
+export function Obsluga({ kod, stan: zSerwera, nagroda }: { kod: string; stan: Stan; nagroda: string }) {
+  const r = useRouter(), [stan, ustaw] = useState(zSerwera), [info, powiedz] = useState<{ ok: boolean; tekst: string } | null>(null), [zajete, zajmij] = useState(false), [pewne, pytaj] = useState(false);
   const blokada = useRef(false);
+  // Gdy kartę zmienił ktoś inny, po powrocie na stronę widać nowy stan
+  useEffect(() => ustaw(s => (zSerwera.wersja >= s.wersja ? zSerwera : s)), [zSerwera]);
   const klik = async (a: Akcja) => {
-    if (blokada.current) return; blokada.current = true; zajmij(true); pytaj(false);
+    if (blokada.current) return; blokada.current = true; zajmij(true); pytaj(false); powiedz(null);
     const od = Date.now();
     try { const w = await zmien(kod, a, stan.wersja); powiedz(w); if (w.stan) ustaw(w.stan); }
-    catch { powiedz({ ok: false, tekst: 'Brak połączenia. Odśwież stronę i sprawdź, czy pieczątka się dodała.' }); }
-    // Przycisk wraca po 1,6 sekundy, żeby podwójne stuknięcie nie dodało drugiej pieczątki
+    catch { powiedz({ ok: false, tekst: 'Brak połączenia. Sprawdź liczbę pieczątek, zanim klikniesz jeszcze raz.' }); r.refresh(); }
+    // Przycisk wraca po 1,6 sekundy. Właściwą ochroną przed podwójną pieczątką jest serwer i baza
     setTimeout(() => { blokada.current = false; zajmij(false); }, a === 'dodaj' ? Math.max(0, 1600 - (Date.now() - od)) : 300);
   };
   const pelna = stan.pieczatki >= stan.prog;
-  return <section className="ob" aria-label="Pieczątki">
+  return <section className="ob" aria-label="Pieczątki"><Swieze />
     <p className="ob-l"><b>{stan.pieczatki}</b> z {stan.prog}</p>
     <div className="ob-r" aria-hidden="true">{Array.from({ length: stan.prog }, (_, k) => <i key={k} className={k < stan.pieczatki ? 'j' : ''} />)}</div>
-    <p className="ob-n">{pelna ? `Komplet. Nagroda: ${nagroda}` : `Do nagrody brakuje: ${pieczatek(stan.prog - stan.pieczatki)}`}</p>
-    <p className={info ? (info.ok ? 'ob-i ok' : 'ob-i nie') : 'ob-i'} role="status">{info?.tekst}</p>
-    {pewne ? <div className="ob-b"><p>Klient dostał nagrodę? Karta wróci do zera i nie da się tego cofnąć.</p><button className="gl" disabled={zajete} onClick={() => klik('nagroda')}>Tak, wydana</button><button onClick={() => pytaj(false)}>Jeszcze nie</button></div>
+    <p className="ob-n">{pelna ? `Nagroda do wydania: ${mala(nagroda)}` : `Do nagrody: ${pieczatek(stan.prog - stan.pieczatki)}`}</p>
+    <p className={info ? (info.ok ? 'ob-i ok' : 'ob-i nie') : 'ob-i'} role={info && !info.ok ? 'alert' : 'status'}>{info ? <><Znak ok={info.ok} />{info.tekst}</> : zajete ? 'Zapisuję' : ''}</p>
+    {pewne ? <div className="ob-b"><p>Klient dostał nagrodę? Karta wróci do zera. Cofnąć to może tylko właściciel.</p><button className="gl" disabled={zajete} onClick={() => klik('nagroda')}>Tak, wydana</button><button onClick={() => pytaj(false)}>Jeszcze nie</button></div>
       : <div className="ob-b">{pelna ? <button className="gl" disabled={zajete} onClick={() => pytaj(true)}>Wydaj nagrodę</button> : <button className="gl" disabled={zajete} onClick={() => klik('dodaj')}>+1 pieczątka</button>}
-        <button disabled={zajete || !stan.cofnij} onClick={() => klik('cofnij')}>Cofnij</button>
+        <button disabled={zajete || !stan.cofnij} onClick={() => klik('cofnij')}>{stan.cofnij === 'nagroda' ? 'Cofnij nagrodę' : 'Cofnij pieczątkę'}</button>
         {!pelna && <button disabled>Wydaj nagrodę</button>}</div>}
   </section>;
+}
+/** Po powrocie na kartę przeglądarki albo cofnięciu strony pobiera aktualne dane, zamiast pokazywać zapamiętane */
+export function Swieze() {
+  const r = useRouter();
+  useEffect(() => { const w = () => { if (!document.hidden) r.refresh(); }; document.addEventListener('visibilitychange', w); addEventListener('popstate', w); addEventListener('pageshow', w); return () => { document.removeEventListener('visibilitychange', w); removeEventListener('popstate', w); removeEventListener('pageshow', w); }; }, [r]);
+  return null;
 }
 
 /** Karta na telefonie klienta odświeża się sama, gdy jest widoczna */
@@ -67,4 +76,3 @@ export function PoleCzytnika() {
   const ref = useRef<HTMLInputElement>(null); useEffect(() => { if (matchMedia('(pointer:fine)').matches) ref.current?.focus(); }, []);
   return <input ref={ref} id="kod" name="kod" autoComplete="off" autoCapitalize="none" spellCheck={false} required />;
 }
-export const Drukuj = () => <button className="guzik" onClick={() => print()}>Drukuj albo zapisz PDF</button>;

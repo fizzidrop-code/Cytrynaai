@@ -1,5 +1,7 @@
+import { randomBytes, scryptSync } from 'node:crypto';
 import { beforeEach, expect, it } from 'vitest';
 import { BEZCZYNNOSC, WAZNOSC_SESJI, dobryPin, odblokuj, sprawdzSesje, ustawPin, wlaczKonto, zaloguj, zmienHasloNaNowe } from '../lib/konta';
+import { pasuje, zahaszuj } from '../lib/losowe';
 import { swiat } from './pomoc';
 
 let s: Awaited<ReturnType<typeof swiat>>, ola: Awaited<ReturnType<typeof s.osoba>>;
@@ -16,6 +18,13 @@ it('złe hasło i nieznany login dają ten sam komunikat, a po 10 próbach jest 
   expect(await zaloguj(s.db, 'ola', ola.haslo, 't', '4')).toEqual({ blad: 'Za dużo prób. Spróbuj za 15 minut.' });
   expect(await zaloguj(s.db, 'ola', ola.haslo, 't', '4', Date.now() + 16 * 60_000)).toHaveProperty('token');
 }, 20_000);
+it('trzydzieści haseł wysłanych naraz nie omija limitu prób', async () => {
+  const w = await Promise.all(Array.from({ length: 30 }, () => zaloguj(s.db, 'ola', 'zle', 't', '9'))); expect(w.filter(x => 'blad' in x && x.blad.startsWith('Zły'))).toHaveLength(10);
+}, 20_000);
+it('hasła zapisane starszym, słabszym sposobem dalej działają', async () => {
+  const sol = randomBytes(16), h = scryptSync('Stare-Haslo', sol, 64, { N: 16384, r: 8, p: 1 }).toString('hex'), z = `${sol.toString('hex')}:${h}`;
+  expect(await pasuje('Stare-Haslo', z)).toBe(true); expect(await pasuje('inne', z)).toBe(false); expect((await zahaszuj('x')).endsWith(':5')).toBe(true);
+});
 it('logowanie trzyma się 30 dni, po 8 godzinach przerwy wystarczy PIN', async () => {
   await ustawPin(s.db, ola.konto.id, '7391'); const t = Date.now() + BEZCZYNNOSC + 1000;
   const z = (await sprawdzSesje(s.db, ola.token, t))!; expect(z.zablokowana).toBe(true);

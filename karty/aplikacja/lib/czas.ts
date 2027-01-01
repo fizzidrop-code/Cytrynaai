@@ -14,6 +14,7 @@ export function poczatekDnia(t: number) {
   while (doo - od > 1) { const s = Math.floor((od + doo) / 2); if (dzien(s) < d) od = s; else doo = s; }
   return doo;
 }
+export const dataDnia = (t: number) => data.format(t);
 export function kiedy(t: number, teraz = Date.now()) {
   if (dzien(t) === dzien(teraz)) return `dziś, ${godzina.format(t)}`;
   if (dzien(t) === dzien(poczatekDnia(teraz) - 1)) return `wczoraj, ${godzina.format(t)}`;
