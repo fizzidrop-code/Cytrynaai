@@ -3,8 +3,8 @@ import { createRequire } from 'node:module'; import path from 'node:path'; impor
 const { chromium } = createRequire(import.meta.url)('playwright');
 const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
 const L = process.argv.slice(3).length ? process.argv.slice(3) : ['ios.kulka.1', 'ios.kulka.3', 'ios.kulka.6', 'ios.kulka.7', 'ios.kulka.9', 'ios.kulka.10', 'ios.rolek.5', 'ios.rolek.5.noc', 'ios.rolek.8', 'ios.spokoj.4', 'ios.spokoj.5', 'ios.spokoj.6', 'and.kulka.7', 'and.kulka.1', 'and.rolek.3', 'and.rolek.5', 'and.spokoj.4', 'and.spokoj.2',
-  'ob.kulka.6', 'ob.kulka.7', 'ob.kulka.7.krok', 'ob.rolek.5', 'ob.spokoj.4', 'ob.spokoj.4.krok', 'dodaj.kulka.0', 'dodaj.rolek.0', 'dodaj.spokoj.0', 'dodaj.spokoj.0.and', 'blokada.kulka.7', 'blokada.spokoj.5', 'plakat.kulka', 'plakat.rolek', 'plakat.spokoj'];
-const b = await chromium.launch(), p = await b.newPage({ deviceScaleFactor: 3, viewport: { width: 760, height: 1060 } });
+  'ob.kulka.6', 'ob.kulka.7', 'ob.kulka.7.krok', 'ob.rolek.5', 'ob.spokoj.4', 'ob.spokoj.4.krok', 'dodaj.kulka.0', 'dodaj.rolek.0', 'dodaj.spokoj.0', 'dodaj.spokoj.0.and', 'panel.kulka.0', 'panel.kulka.0.pion', 'blokada.kulka.7', 'blokada.spokoj.5', 'plakat.kulka', 'plakat.rolek', 'plakat.spokoj'];
+const b = await chromium.launch(), p = await b.newPage({ deviceScaleFactor: 3, viewport: { width: 900, height: 1060 } });
 p.on('pageerror', e => console.log('BŁĄD', e.message));
 for (const n of L) { await p.goto('about:blank'); await p.goto(pathToFileURL(path.join(import.meta.dirname, 'ekran.html')) + '#' + n); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
   await p.locator('#x>*').screenshot({ path: path.join(out, n + '.png') }); }

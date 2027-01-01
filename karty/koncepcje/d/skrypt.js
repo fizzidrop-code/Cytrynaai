@@ -1,41 +1,44 @@
-// D: próba karty, rysunki pieczątek w opisach firm i sprawdzanie formularza.
+// D: próba karty i sprawdzanie formularza.
 const $ = id => document.getElementById(id);
 
-/* Pieczątki w opisach firm: te same rysunki co na kartach */
-const WIDOK = { kulka: '-29 -29 58 64', rolek: '-33 -33 66 70', spokoj: '-32 -24 64 52' };
-const pieczatka = (id, k = 0) => { const i = 'o' + nrDef++; return `<svg viewBox="${WIDOK[id]}" aria-hidden="true"><defs>${DEF[id](i)}</defs>${id === 'spokoj' ? `<g transform="rotate(${[-8, 10, -4, 12, -10, 6][k]})">${PIEC.spokoj(i, 27, 18, k)}</g>` : id === 'rolek' ? PIEC.rolek(i, 29, (k * 47) % 360) : PIEC.kulka(i, 25)}</svg>`; };
-document.querySelectorAll('[data-znaczki]').forEach(e => { const id = e.dataset.znaczki; e.innerHTML = Array.from({ length: FIRMY[id].max }, (_, k) => pieczatka(id, k)).join(''); });
-document.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = logo(e.dataset.logo, 26));
-document.querySelectorAll('[data-znak]').forEach(e => { const i = 'z' + nrDef++, z = e.dataset.znak; e.innerHTML = z === 'nagroda'
-  ? '<svg viewBox="0 0 24 24" fill="none" stroke="#7A3FC0" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8h12l-1.500 12h-9zM5 8h14M13 8l1.500-5"/></svg>'
-  : `<svg viewBox="-29 -29 58 64"><defs>${DEF.kulka(i)}</defs>${z === 'jest' ? PIEC.kulka(i, 25) : PUSTE.kulka(i)}</svg>`; });
-
 /* Obok formularza: trzy przykładowe karty, a na wierzchu pusta, dla następnej firmy */
-{ const kola = Array.from({ length: 8 }, (_, k) => `<circle cx="${54 + (k % 4) * 90}" cy="${k < 4 ? 41 : 109}" r="25"/>`).join('');
-  $('stos').innerHTML = [['kulka', 7], ['rolek', 5], ['spokoj', 4]].map(([id, n]) => kartaApple(id, n, false, true)).join('') + `<div class="kr twoja"><div class="kr-g"><span class="lg"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.500" fill="none" stroke="#8b867a" stroke-width="1.500" stroke-dasharray="4 3.500"/></svg><b>Twoja firma</b></span>${pole('Pieczątki', 'ile chcesz', 1)}</div><svg class="ps" viewBox="0 0 378 150"><rect width="378" height="150" fill="#F1EDE5"/><g fill="#FBFAF6" stroke="#A39D90" stroke-width="1.500" stroke-dasharray="5 4.800">${kola}</g></svg><div class="kr-p">${pole('Nagroda', 'Ty wybierasz')}</div><div class="kr-d"></div></div>`; }
+{ const kola = Array.from({ length: 5 }, (_, k) => `<circle cx="${41 + k * 74}" cy="45" r="26"/>`).join('');
+  $('stos').innerHTML = [['kulka', 7], ['rolek', 5], ['spokoj', 4]].map(([id, n]) => kartaApple(id, n, false, true)).join('') + `<div class="kr twoja"><div class="kr-g"><span class="lg"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.500" fill="none" stroke="#8b867a" stroke-width="1.500" stroke-dasharray="4 3.500"/></svg><b>Twoja firma</b></span>${pole('Pieczątki', 'ile chcesz', 1)}</div><svg class="ps" viewBox="0 0 378 90"><rect width="378" height="90" fill="#F1EDE5"/><g fill="#FBFAF6" stroke="#A39D90" stroke-width="1.500" stroke-dasharray="5 4.800">${kola}</g></svg><div class="kr-p">${pole('Nagroda', 'Ty wybierasz')}</div><div class="kr-d"></div></div>`; }
 
-/* Próba karty */
-const DO = { kulka: 'darmowej bubble tea', rolek: 'darmowego zestawu maki', spokoj: 'darmowego masażu' };
-const stan = { kulka: 7, rolek: 5, spokoj: 4 }, suwak = $('ile'), ekran = $('ekran'), tel = $('tel'), sekcja = $('klient');
+/* Próba karty: żywy ekran leży na zdjęciu telefonu, a obok przybywa tyle przedmiotów, ile pieczątek */
+const stan = { kulka: 7, rolek: 5, spokoj: 4 }, suwak = $('ile'), ekran = $('ekran'), kadr = $('kadr'), sekcja = $('karty');
+const blaty = Object.fromEntries([...kadr.querySelectorAll('[data-blat]')].map(e => [e.dataset.blat, e]));
 let firma = 'kulka';
+for (const [id, e] of Object.entries(blaty)) { const { ark: [aw, ah], kadr: [kw, kh], kawalki } = STOL[id];
+  e.querySelector('.rz').innerHTML = kawalki.map(([x, y, w, h, ax]) => `<i style="left:${x / kw * 100}%;top:${y / kh * 100}%;width:${w / kw * 100}%;height:${h / kh * 100}%;background-size:${aw / w * 100}% ${ah / h * 100}%;background-position:${ax / (aw - w) * 100}% 0"></i>`).join(''); }
+/* Warstwy z przedmiotami wczytują się dopiero, gdy sekcja jest blisko */
+new IntersectionObserver(([w], o) => { if (!w.isIntersecting) return; o.disconnect(); for (const id in blaty) blaty[id].style.setProperty('--arkusz', `url(../wspolne/obrazy/d_stol_${id}_w.webp)`); }, { rootMargin: '700px' }).observe(sekcja);
+
+/* Przekształcenie prostokąta w×h na czworokąt p, czyli ekran telefonu na zdjęciu */
+const macierz = (w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) => {
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, d = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / d, k = (dx1 * sy - sx * dy1) / d;
+  return `matrix3d(${[(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`;
+};
+new ResizeObserver(() => ekran.style.transform = macierz(393, 852, STOL.rogi.map(([x, y]) => [x * kadr.offsetWidth, y * kadr.offsetHeight]))).observe(kadr);
+
 const rysuj = (nowa, wydana) => {
   const f = FIRMY[firma], n = stan[firma], b = f.max - n;
   ekran.innerHTML = EKRAN.ios(firma, n, { nowa, noc: firma === 'rolek' });
   if (!b) ekran.querySelector('.ekr').insertAdjacentHTML('beforeend', `<div class="baner">${ZNAK[firma](38)}<div><b>${f.nazwa}</b>${f.nagroda} do odbioru</div></div>`);
   ekran.classList.toggle('pelna', !b && nowa); sekcja.dataset.stan = b ? 'zbiera' : 'komplet'; sekcja.dataset.firma = firma;
+  for (const id in blaty) blaty[id].classList.toggle('tu', id === firma);
+  blaty[firma].querySelectorAll('.rz i').forEach((e, k) => e.classList.toggle('jest', k <= n));
+  $('umowa').textContent = `${f.max}\u00a0pieczątek = ${f.nagroda.toLowerCase().replace(/ (?=\S+$)/, '\u00a0')}`;
   suwak.max = f.max; suwak.value = n; suwak.style.setProperty('--p', n / f.max); suwak.setAttribute('aria-valuetext', `${n} z ${f.max}`);
   $('skala').innerHTML = Array.from({ length: f.max + 1 }, (_, k) => `<i class="${k === n ? 'tu' : ''}">${k}</i>`).join('');
   $('licznik').textContent = `${n} z ${f.max}`; $('dodaj').textContent = b ? 'Dodaj pieczątkę' : 'Wydaj nagrodę'; $('cofnij').disabled = !n;
-  $('komunikat').innerHTML = !b ? `<b>Nagroda do odbioru</b>${f.nagroda}. Pokaż kartę przy kasie, a\u00a0pracownik wyda nagrodę.` : wydana ? '<b>Nagroda wydana</b>Karta zaczyna od zera i\u00a0można zbierać dalej.' : n ? `Do ${DO[firma]} ${b === 1 ? 'brakuje 1\u00a0pieczątki' : `brakuje ${b}\u00a0pieczątek`}.` : 'Nowa karta, jeszcze bez pieczątek.';
+  $('komunikat').innerHTML = !b ? '<b>Nagroda do odbioru.</b> Naciśnij „Wydaj\u00a0nagrodę”.' : wydana ? '<b>Nagroda wydana.</b> Karta zaczyna od zera.' : n ? `Do nagrody brakuje ${b === 1 ? '1\u00a0pieczątki' : `${b}\u00a0pieczątek`}.` : 'Nowa karta, jeszcze bez pieczątek.';
 };
 const ustaw = (n, wydana) => { const bylo = stan[firma]; stan[firma] = Math.max(0, Math.min(FIRMY[firma].max, n)); rysuj(stan[firma] > bylo, wydana); };
-const wybierz = id => { firma = id; document.querySelector(`.firmy [value=${id}]`).checked = true; rysuj(); };
 suwak.addEventListener('input', () => ustaw(+suwak.value));
 $('dodaj').addEventListener('click', () => stan[firma] === FIRMY[firma].max ? ustaw(0, true) : ustaw(stan[firma] + 1));
 $('cofnij').addEventListener('click', () => ustaw(stan[firma] - 1));
-document.querySelectorAll('.firmy input').forEach(r => r.addEventListener('change', () => wybierz(r.value)));
-document.querySelectorAll('[data-firma]').forEach(a => a.matches('a') && a.addEventListener('click', () => wybierz(a.dataset.firma)));
-new ResizeObserver(() => ekran.style.setProperty('--s', ekran.clientWidth / 393)).observe(tel);
+document.querySelectorAll('.firmy input').forEach(r => r.addEventListener('change', () => { firma = r.value; rysuj(); }));
 rysuj();
 
 /* Formularz: sprawdza pola, ale niczego nie wysyła */

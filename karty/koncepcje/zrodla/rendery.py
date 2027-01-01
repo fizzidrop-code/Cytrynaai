@@ -97,10 +97,11 @@ def plaski(nazwa, w, h, r, z, m):
 
 RAMKI = {'tytan': ('#8d8880', .3), 'grafit': ('#2b2c2f', .3), 'srebro': ('#c9cbce', .22), 'jasny': ('#d8d3ca', .26), 'roz': ('#b99a8f', .28)}
 
+# szerokość i wysokość ekranu, czarna ramka wokół ekranu, grubość, promień rogu
+WYM = {'ios': (6.62, 6.62 * 852 / 393, .245, .8, 1.28), 'and': (6.6, 6.6 * 917 / 412, .27, .84, 1.12), 'tablet': (22.6, 22.6 * 600 / 860, .86, .62, 1.62), 'pion': (22.6 * 600 / 860, 22.6, .86, .62, 1.62)}
 def telefon(ekran, typ='ios', ramka='tytan', sila=1):
-    """Telefon w cm. Środek w punkcie 0, ekran patrzy w +z."""
-    ios = typ == 'ios'; sw = 6.62 if ios else 6.6; sh = sw * (852 / 393 if ios else 917 / 412); b = .245 if ios else .27
-    w, h, t = sw + 2 * b, sh + 2 * b, .8 if ios else .84; r = 1.28 if ios else 1.12
+    """Telefon albo tablet w cm. Środek w punkcie 0, ekran patrzy w +z."""
+    ios = typ == 'ios'; sw, sh, b, t, r = WYM[typ]; w, h = sw + 2 * b, sh + 2 * b
     k, ro = RAMKI[ramka]; metal = mat(k, ro, 1); grupa = bpy.data.objects.new('telefon', None); bpy.context.collection.objects.link(grupa)
     cz = [bryla('korpus', w, h, r, luk(.17, -t / 2, t / 2), metal)]
     # czarna szyba z minimalnie zaokrągloną krawędzią
@@ -111,10 +112,11 @@ def telefon(ekran, typ='ios', ramka='tytan', sila=1):
     # przyciski i paski anten
     def guzik(x, y, dl):
         g = bryla('guzik', .26, dl, .12, luk(.05, 0, .09, 3), metal); g.matrix_local = Matrix.Translation((x - math.copysign(.035, x), y, 0)) @ Matrix.Rotation(math.copysign(R(90), x), 4, 'Y'); return g
-    if ios: cz += [guzik(w / 2, 2.6, 1.7), guzik(-w / 2, 3.1, 1.0), guzik(-w / 2, 1.6, 1.0), guzik(-w / 2, 4.55, .55)]
+    if typ in ('tablet', 'pion'): pass
+    elif ios: cz += [guzik(w / 2, 2.6, 1.7), guzik(-w / 2, 3.1, 1.0), guzik(-w / 2, 1.6, 1.0), guzik(-w / 2, 4.55, .55)]
     else: cz += [guzik(w / 2, 3.6, .95), guzik(w / 2, 1.3, 2.0)]
     ant = mat(k, .6)
-    for sx in (1, -1):
+    for sx in (1, -1) if typ in ('ios', 'and') else ():
         for y in (h / 2 - 1.75, -h / 2 + 1.75):
             bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); a = siatka('antena', bm, ant, False); a.scale = (.02, .055, t - .3); a.location = (sx * (w / 2 - .0085), y, 0); cz.append(a)
     for o in cz: o.parent = grupa
@@ -209,9 +211,12 @@ def krawedzie(nazwa):
         if ciag: linie.append(ciag)
     json.dump({'szer': round(.09 * skala, 2), 'linie': [l for l in linie if len(l) > 1]}, open(os.path.join(OUT, nazwa + '.json'), 'w'))
 
-def render(nazwa, w, h, probki=110, alfa=False):
+def render(nazwa, w, h, probki=110, alfa=False, wycinek=None):
+    """wycinek: (x0, y0, x1, y1) w pikselach pełnego kadru, gdy potrzebny jest tylko fragment zdjęcia"""
     s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = int(w * SKALA), int(h * SKALA); s.render.resolution_percentage = 100
-    if not alfa: krawedzie(nazwa)
+    s.render.use_border = s.render.use_crop_to_border = bool(wycinek)
+    if wycinek: x0, y0, x1, y1 = wycinek; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0 / w, x1 / w, 1 - y1 / h, 1 - y0 / h
+    elif not alfa: krawedzie(nazwa)
     s.cycles.samples = int(probki * .42); s.render.film_transparent = alfa; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA' if alfa else 'RGB'
     s.render.filepath = os.path.join(OUT, nazwa + '.png'); t = time.time(); bpy.ops.render.render(write_still=True); print(f'== {nazwa} {time.time() - t:.0f}s', flush=True)
 
