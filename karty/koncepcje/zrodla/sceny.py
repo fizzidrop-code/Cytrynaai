@@ -106,7 +106,7 @@ def d_spokoj():
 @scena
 def d_komplet(mob=False):
     """Ta sama karta przed szóstą pieczątką i po niej"""
-    s, g = studio(cel=(0, 0, 2), slonko=2.5, kier=Z_GORY); cieplo(); blat(g); pudlo(*((9.4, 16) if mob else (12, 26)), 1.4, gips(), 4.9, -7.4 if mob else -2, 0, .14, 3 if mob else 8)
+    s, g = studio(cel=(0, 0, 2), slonko=2.5, kier=Z_GORY); cieplo(); blat(g); pudlo(*((9.4, 16) if mob else (12, 26)), 1.4, gips(), 4.9 if mob else 5.4, -7.4 if mob else -2, 0, .14, 3 if mob else 8)
     if mob: a = telefon_('ios.spokoj.5', 'ios', 'grafit'); poloz(a, -2.75, .55, 0, 3); b = telefon_('ios.spokoj.6', 'ios', 'tytan'); poloz(b, 2.85, -6.3, 1.4, 3); kamera((-.3, -14, 58), (-.05, .1, 0), 108.8, sx=.0207, sy=-.015); render('d_komplet_m', 1300, 1700); return
     a = telefon_('ios.spokoj.5', 'ios', 'grafit'); poloz(a, -4.6, -2.6, 0, 8); b = telefon_('ios.spokoj.6', 'ios', 'tytan'); poloz(b, 4.7, -1.4, 1.4, 8)
     kamera((-1, -18, 55), (.2, .3, 0), 96); render('d_komplet', 2000, 1400)
@@ -118,7 +118,7 @@ def d_zestaw(mob=False):
     s, g = studio(cel=(1, 5, 8), slonko=2.5); cieplo(); tlo(g, 24, 10); b = gips(); q = 1 if mob else 0
     plakat('plakat.kulka.png', -7.0 + 1.1 * q, 7.5, 0, 6, 7, 'drewno', 18.5 - 1.3 * q)
     pudlo(10 - 1.6 * q, 9, 1.3, b, 3.3 + .3 * q, -.4, 0, .14, 3); a = telefon_('ios.kulka.7', 'ios', 'tytan'); postaw(a, 3.0 + .4 * q, .6, 1.3, 9, 5); pudlo(4, 2.4, 10, b, 3.2 + .4 * q, 4.4, 1.3, .14, 3)
-    pudlo(9.6 - 1.4 * q, 8, 3.4, b, 12.2 - 1.2 * q, 3.6, 0, .14, -5); t = telefon_('ob.kulka.7.krok', 'and', 'grafit'); postaw(t, 11.7 - 1.0 * q, 4.2, 3.4, 9, -7); pudlo(4, 2.4, 10, b, 12.0 - 1.0 * q, 7.9, 3.4, .14, -5)
+    pudlo(9.6 - 1.4 * q, 8 - 2.4 * q, 3.4, b, 12.2 - 1.2 * q, 3.6 + 1.2 * q, 0, .14, -5); t = telefon_('ob.kulka.7.krok', 'and', 'grafit'); postaw(t, 11.7 - 1.0 * q, 4.2, 3.4, 9, -7); pudlo(4, 2.4, 10, b, 12.0 - 1.0 * q, 7.9, 3.4, .14, -5)
     if mob: perly([(-7.3, -.5, 0, .84), (-5.6, .4, 0, .9), (-3.8, -.6, 0, .82), (-2.2, .2, 0, .88), (9.0, -2.4, 0, .9), (10.6, -1.5, 0, .8), (12.1, -2.6, 0, .88)]); kamera((0, -66, 18), (1.45, 3, 9.1), 85.5, sx=.01, sy=-.0096); render('d_zestaw_m', 1300, 1040); return
     perly([(-6.9, -1.4, 0, .88), (-5.2, -.6, 0, .92), (-3.4, -1.6, 0, .84), (9.7, -2.5, 0, .9), (11.3, -1.6, 0, .8), (12.8, -2.7, 0, .88), (14.5, -1.8, 0, .84)])
     kamera((0, -66, 18), (1.5, 3, 9.5), 70.8, sy=-.0102); render('d_zestaw', 2200, 1500)
