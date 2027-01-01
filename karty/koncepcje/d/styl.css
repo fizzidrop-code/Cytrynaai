@@ -47,7 +47,7 @@ p,dl,dd,ol,fieldset{margin:0;padding:0;border:0}p,dd{text-wrap:pretty}img{displa
 /* Cień telefonu leży pod obudową. Filtr drop-shadow w Safari zostawiał czarny kwadrat w rogu strony */
 .tl,.tf{display:block;isolation:isolate}.tl::before,.tf::before{content:"";position:absolute;z-index:-1;inset:.7% 2%;border-radius:16%/7.6%;box-shadow:var(--cien)}
 .wn{position:absolute;z-index:1;left:4.971%;top:2.166%;width:393px;height:852px;border-radius:62px;overflow:hidden;transform:scale(var(--s));transform-origin:0 0;background:#000}
-.okna .tl{position:absolute;right:var(--brzeg);bottom:-32px;width:var(--tw);--cien:0 30px 80px rgb(36 35 31/.45)}.okno{margin-right:calc(var(--tw)*.42)}
+.okna .tl{position:absolute;right:var(--brzeg);bottom:-32px;width:var(--tw);--cien:0 14px 36px rgb(36 35 31/.42)}.okno{margin-right:calc(var(--tw)*.42)}
 .wlasciciel dl{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,3vw,52px);padding:0 var(--brzeg)}.wlasciciel dl div{padding:16px 0 20px;border-top:1px solid var(--linia)}.wlasciciel dt{font-size:clamp(18px,1.4vw,22px);line-height:1.3;letter-spacing:-.012em}.wlasciciel dd{color:var(--cichy)}
 
 /* Szkic karty i formularz */
@@ -73,7 +73,7 @@ footer{display:grid;grid-template-columns:5fr 7fr;gap:24px clamp(32px,5vw,88px);
  .gora{width:auto;padding-right:var(--brzeg)}.start{display:block;height:auto}.start-t{padding:108px var(--brzeg) 32px;gap:20px}.start-t h1{max-width:11em;font-size:clamp(41px,8vw,68px)}.start picture{height:auto;padding:0 var(--brzeg)}.start img{height:auto;aspect-ratio:1.2;border-radius:var(--r);object-position:42% 40%}
  .nagl{display:block}.nagl .wybor{margin-top:24px}.wybor{width:fit-content}
  .jak ol{grid-template-columns:repeat(3,1fr);gap:16px}.jak picture img{aspect-ratio:.82;object-fit:cover}.k1 img{object-position:12% 50%}.k3 picture img{object-position:22% 50%}.t3{top:38%;width:40%}.jak h3{padding-top:16px;padding-left:0}.jak h3::before{position:static;display:block;margin-bottom:10px}.jak li p{padding-left:0}
- .wlasciciel{display:grid;grid-template-columns:auto 1fr;align-items:center}.wlasciciel .nagl{grid-column:1/-1}.okna{padding-right:0;margin:0}.okna .tl{display:block;position:relative;right:auto;bottom:auto;width:min(40vw,300px)}.wlasciciel dl{display:block}
+ .wlasciciel{display:grid;grid-template-columns:auto 1fr;align-items:center}.wlasciciel .nagl{grid-column:1/-1}.okna{padding-right:0;margin:0}.okna .tl{display:block;position:relative;right:auto;bottom:auto;width:min(40vw,300px);--cien:0 10px 28px rgb(36 35 31/.28)}.wlasciciel dl{display:block}
  .kontakt{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:24px 32px}.ko-t{grid-area:1/1/2/3}.szkic{grid-area:2/1}.kontakt form{grid-area:2/2;grid-template-columns:minmax(0,1fr)}.branze label{flex:1 1 30%}.stol{height:500px}.stol .tl{right:6%;top:5%;width:72%}.wyslij{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}
 }
 /* Telefon: własny układ, nie pomniejszony komputer. Ten sam warunek jest przy <source> w index.html */
