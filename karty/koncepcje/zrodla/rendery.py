@@ -95,7 +95,7 @@ def plaski(nazwa, w, h, r, z, m):
     for l in f.loops: l[uv].uv = (l.vert.co.x / w + .5, l.vert.co.y / h + .5)
     return siatka(nazwa, bm, m, False)
 
-RAMKI = {'tytan': ('#8d8880', .3), 'grafit': ('#2b2c2f', .3), 'srebro': ('#c9cbce', .22), 'jasny': ('#d8d3ca', .26), 'roz': ('#b99a8f', .28)}
+RAMKI = {'stal': ('#6b6d72', .3), 'tytan': ('#8d8880', .3), 'grafit': ('#2b2c2f', .3), 'srebro': ('#c9cbce', .22), 'jasny': ('#d8d3ca', .26), 'roz': ('#b99a8f', .28)}
 
 # szerokość i wysokość ekranu, czarna ramka wokół ekranu, grubość, promień rogu
 WYM = {'ios': (6.62, 6.62 * 852 / 393, .245, .8, 1.28), 'and': (6.6, 6.6 * 917 / 412, .27, .84, 1.12), 'tablet': (22.6, 22.6 * 600 / 860, .86, .62, 1.62), 'pion': (22.6 * 600 / 860, 22.6, .86, .62, 1.62)}

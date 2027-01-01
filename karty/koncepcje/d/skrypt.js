@@ -1,45 +1,46 @@
-// D: próba karty i sprawdzanie formularza.
+// D: galeria kart, szkic karty dla wpisanej firmy i sprawdzanie formularza.
 const $ = id => document.getElementById(id);
 
-/* Obok formularza: trzy przykładowe karty, a na wierzchu pusta, dla następnej firmy */
-{ const kola = Array.from({ length: 5 }, (_, k) => `<circle cx="${41 + k * 74}" cy="45" r="26"/>`).join('');
-  $('stos').innerHTML = [['kulka', 7], ['rolek', 5], ['spokoj', 4]].map(([id, n]) => kartaApple(id, n, false, true)).join('') + `<div class="kr twoja"><div class="kr-g"><span class="lg"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.500" fill="none" stroke="#8b867a" stroke-width="1.500" stroke-dasharray="4 3.500"/></svg><b>Twoja firma</b></span>${pole('Pieczątki', 'ile chcesz', 1)}</div><svg class="ps" viewBox="0 0 378 90"><rect width="378" height="90" fill="#F1EDE5"/><g fill="#FBFAF6" stroke="#A39D90" stroke-width="1.500" stroke-dasharray="5 4.800">${kola}</g></svg><div class="kr-p">${pole('Nagroda', 'Ty wybierasz')}</div><div class="kr-d"></div></div>`; }
+/* Żywe ekrany w ramkach telefonów: treść ma stały rozmiar 393 x 852, a skala wynika z szerokości ramki */
+const skala = new ResizeObserver(w => w.forEach(({ target: t }) => t.style.setProperty('--s', t.clientWidth * .90058 / 393)));
+document.querySelectorAll('.tl').forEach(t => skala.observe(t));
 
-/* Próba karty: żywy ekran leży na zdjęciu telefonu, a obok przybywa tyle przedmiotów, ile pieczątek */
-const stan = { kulka: 7, rolek: 5, spokoj: 4 }, suwak = $('ile'), ekran = $('ekran'), kadr = $('kadr'), sekcja = $('karty');
-const blaty = Object.fromEntries([...kadr.querySelectorAll('[data-blat]')].map(e => [e.dataset.blat, e]));
-let firma = 'kulka';
-for (const [id, e] of Object.entries(blaty)) { const { ark: [aw, ah], kadr: [kw, kh], kawalki } = STOL[id];
-  e.querySelector('.rz').innerHTML = kawalki.map(([x, y, w, h, ax]) => `<i style="left:${x / kw * 100}%;top:${y / kh * 100}%;width:${w / kw * 100}%;height:${h / kh * 100}%;background-size:${aw / w * 100}% ${ah / h * 100}%;background-position:${ax / (aw - w) * 100}% 0"></i>`).join(''); }
-/* Warstwy z przedmiotami wczytują się dopiero, gdy sekcja jest blisko */
-new IntersectionObserver(([w], o) => { if (!w.isIntersecting) return; o.disconnect(); for (const id in blaty) blaty[id].style.setProperty('--arkusz', `url(../wspolne/obrazy/d_stol_${id}_w.webp)`); }, { rootMargin: '700px' }).observe(sekcja);
+/* Galeria: przewija się palcem, a nazwy firm nad nią przenoszą do wybranej karty */
+{ const tasma = $('tasma'), fi = [...tasma.querySelectorAll('.fi')], guziki = [...document.querySelectorAll('.wybor button')];
+  const lewy = e => e.offsetLeft - fi[0].offsetLeft, zaznacz = n => { guziki.forEach((b, k) => b.setAttribute('aria-pressed', k === n)); fi.forEach((e, k) => e.classList.toggle('obok', k !== n)); };
+  let cel = -1;
+  const teraz = () => { const x = tasma.scrollLeft, koniec = x + tasma.clientWidth >= tasma.scrollWidth - 4; return koniec ? fi.length - 1 : fi.reduce((a, e, k) => Math.abs(lewy(e) - x) < Math.abs(lewy(fi[a]) - x) ? k : a, 0); };
+  tasma.addEventListener('scroll', () => { const n = teraz(); if (cel < 0) zaznacz(n); else if (n === cel) cel = -1; }, { passive: true });
+  tasma.addEventListener('pointerdown', () => { cel = -1; });
+  const pokaz = n => { cel = n === teraz() ? -1 : n; zaznacz(n); tasma.scrollTo({ left: lewy(fi[n]), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+  guziki.forEach((b, n) => b.addEventListener('click', () => pokaz(n)));
+  zaznacz(teraz());
+  /* kliknięcie w wystający kawałek następnej karty też ją pokazuje */
+  fi.forEach((e, n) => e.addEventListener('click', z => { if (!z.target.closest('button') && n !== teraz()) pokaz(n); }));
+  /* telefon ma miejsce na jedną kartę, więc zbieranie i komplet przełącza się przyciskami */
+  fi.forEach(e => { const [a, b] = e.querySelectorAll('.stany button'); [a, b].forEach((g, k) => g.addEventListener('click', () => { e.classList.toggle('komplet', !!k); a.setAttribute('aria-pressed', !k); b.setAttribute('aria-pressed', !!k); })); }); }
 
-/* Przekształcenie prostokąta w×h na czworokąt p, czyli ekran telefonu na zdjęciu */
-const macierz = (w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) => {
-  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, d = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / d, k = (dx1 * sy - sx * dy1) / d;
-  return `matrix3d(${[(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`;
-};
-new ResizeObserver(() => ekran.style.transform = macierz(393, 852, STOL.rogi.map(([x, y]) => [x * kadr.offsetWidth, y * kadr.offsetHeight]))).observe(kadr);
-
-const rysuj = (nowa, wydana) => {
-  const f = FIRMY[firma], n = stan[firma], b = f.max - n;
-  ekran.innerHTML = EKRAN.ios(firma, n, { nowa, noc: firma === 'rolek' });
-  if (!b) ekran.querySelector('.ekr').insertAdjacentHTML('beforeend', `<div class="baner">${ZNAK[firma](38)}<div><b>${f.nazwa}</b>${f.nagroda} do odbioru</div></div>`);
-  ekran.classList.toggle('pelna', !b && nowa); sekcja.dataset.stan = b ? 'zbiera' : 'komplet'; sekcja.dataset.firma = firma;
-  for (const id in blaty) blaty[id].classList.toggle('tu', id === firma);
-  blaty[firma].querySelectorAll('.rz i').forEach((e, k) => e.classList.toggle('jest', k <= n));
-  $('umowa').textContent = `${f.max}\u00a0pieczątek = ${f.nagroda.toLowerCase().replace(/ (?=\S+$)/, '\u00a0')}`;
-  suwak.max = f.max; suwak.value = n; suwak.style.setProperty('--p', n / f.max); suwak.setAttribute('aria-valuetext', `${n} z ${f.max}`);
-  $('skala').innerHTML = Array.from({ length: f.max + 1 }, (_, k) => `<i class="${k === n ? 'tu' : ''}">${k}</i>`).join('');
-  $('licznik').textContent = `${n} z ${f.max}`; $('dodaj').textContent = b ? 'Dodaj pieczątkę' : 'Wydaj nagrodę'; $('cofnij').disabled = !n;
-  $('komunikat').innerHTML = !b ? '<b>Nagroda do odbioru.</b> Naciśnij „Wydaj\u00a0nagrodę”.' : wydana ? '<b>Nagroda wydana.</b> Karta zaczyna od zera.' : n ? `Do nagrody brakuje ${b === 1 ? '1\u00a0pieczątki' : `${b}\u00a0pieczątek`}.` : 'Nowa karta, jeszcze bez pieczątek.';
-};
-const ustaw = (n, wydana) => { const bylo = stan[firma]; stan[firma] = Math.max(0, Math.min(FIRMY[firma].max, n)); rysuj(stan[firma] > bylo, wydana); };
-suwak.addEventListener('input', () => ustaw(+suwak.value));
-$('dodaj').addEventListener('click', () => stan[firma] === FIRMY[firma].max ? ustaw(0, true) : ustaw(stan[firma] + 1));
-$('cofnij').addEventListener('click', () => ustaw(stan[firma] - 1));
-document.querySelectorAll('.firmy input').forEach(r => r.addEventListener('change', () => { firma = r.value; rysuj(); }));
-rysuj();
+/* Szkic karty: branża zmienia zdjęcie, kolory i pieczątkę, a nazwa pochodzi z formularza */
+{ const ciemne = 'rgb(0 0 0/.28)', BRANZE = {
+    kawiarnia: { tlo: '#2A2522', tekst: '#F6EFE6', n: 6, max: 10, nagroda: 'Darmowa kawa', w: 5, od: [200, 300, .62], p: okragle('kawa', '#D9A066', '#2A1D12', ciemne, '#A98B6C') },
+    pizzeria: { tlo: '#1B1C1F', tekst: '#FBF3E6', n: 5, max: 8, nagroda: 'Darmowa pizza', w: 4, p: okragle('pizza', '#E2502F', '#FFF4E4', ciemne, '#9A8F86') },
+    cukiernia: { tlo: '#DDF1EE', tekst: '#4A2C2A', n: 3, max: 8, nagroda: 'Darmowa babeczka', w: 4, p: okragle('babeczka', '#D9577A', '#FFF3F5', 'rgb(255 255 255/.5)', '#B98A93') },
+    kwiaciarnia: { tlo: '#F3EFE4', tekst: '#1F3B2C', n: 4, max: 6, nagroda: 'Bukiet gratis', w: 3, od: [168, 250, 1], p: okragle('kwiat', '#2F6B4A', '#F3EFE4', 'rgb(255 255 255/.55)', '#6F8F7C') },
+    barber: { tlo: '#1B1D1E', tekst: '#ECE7DD', n: 5, max: 8, nagroda: 'Strzyżenie gratis', w: 4, od: [180, 262, 1], p: okragle('nozyczki', '#C79A5B', '#1B1D1E', ciemne, '#928A7C') } };
+  const MIEJSCE = { 5: [35, 51, 46, 48, 20], 4: [35, 51, 47, 48, 20], 3: [41, 46, 60, 58, 24] };
+  const stol = $('stol'), ekran = $('szkic'), pole_ = $('p-firma'); let branza = 'kawiarnia', widac = false;
+  const czysty = t => t.replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+  const rysuj = () => { const b = BRANZE[branza], nazwa = pole_.value.trim() || 'Twoja firma', [x, y, dx, dy, r] = MIEJSCE[b.w];
+    ekran.innerHTML = rama('ios', '', `${STAN}<div class="w-gora"><span>Gotowe</span><i>${KROPKI}</i></div>
+      <div class="kr" style="--tlo:${b.tlo};--tekst:${b.tekst}"><div class="kr-g"><span class="lg lg-szkic" style="--dl:${Math.max(nazwa.length, 11)}"><b>${czysty(nazwa)}</b></span>${pole('Pieczątki', `${b.n} z ${b.max}`, 1)}</div>
+      <svg class="ps" viewBox="0 0 378 150">${zdjecie('b_' + branza)}${b.od ? przejscie('prz', b.tlo, ...b.od) : ''}${siatkaPieczatek(b.n, b.max, { wRzedzie: b.w, x, y, dx, dy, r, ...b.p })}</svg>
+      <div class="kr-p">${pole('Nagroda', b.nagroda)}${pole('Brakuje', b.max - b.n, 1)}</div><div class="kr-q"><span>${kodQR('karta', 'kulka')}</span></div></div><div class="w-stos"><b></b><b></b><b></b></div>`);
+    if (widac) stol.style.backgroundImage = `url(../wspolne/obrazy/d_${branza}.webp)`; stol.dataset.branza = branza; };
+  document.querySelectorAll('[name=branza]').forEach(r => r.addEventListener('change', () => { branza = r.value; rysuj(); }));
+  pole_.addEventListener('input', rysuj);
+  /* duże zdjęcie wczytuje się dopiero, gdy sekcja jest blisko */
+  new IntersectionObserver(([w], o) => { if (!w.isIntersecting) return; o.disconnect(); widac = true; rysuj(); }, { rootMargin: '900px' }).observe(stol);
+  rysuj(); }
 
 /* Formularz: sprawdza pola, ale niczego nie wysyła */
 { const f = document.querySelector('form'), wynik = f.querySelector('.wynik');

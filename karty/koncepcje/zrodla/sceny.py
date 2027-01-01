@@ -133,6 +133,26 @@ def e_plakat():
     s = czysc(); swiat('#f1f3f6', .95); tlo(mat('#e6e8eb', .5), 40, 20); lampa(-34, -20, 44, (0, 0, 8), 21000, 24, rozm2=30); lampa(30, 10, 30, (0, 0, 8), 4000, 20)
     plakat('plakat.kulka.png', -3, 4, 0, 14, 8, 'metal'); t = telefon('dodaj.kulka.0.png', 'ios', 'grafit'); poloz(t, 11, -4, 0, -24); kamera((9, -58, 25), (2.2, 1, 9.8), 60); render('e_plakat', 1700, 1500)
 
+# Ramki telefonów na wprost, z przezroczystym tłem i czarnym ekranem. Na stronie leży w nich żywa karta, a w zdjęciach z dłonią zastępują stary telefon
+def ramka_(typ, kolor, nazwa):
+    czysc(); swiat('#dfe3e8', .55); t = telefon('czarny.png', typ, kolor, 0); w, h = t['w'] + .24, t['h'] + .16
+    lampa(-16, 4, 7, (0, 0, 0), 2600, 5, rozm2=26); lampa(16, -2, 7, (0, 0, 0), 900, 4, rozm2=24); lampa(0, 22, 9, (0, 0, 0), 1500, 16, rozm2=5); lampa(0, -20, 6, (0, 0, 0), 500, 14, rozm2=4)
+    k = kamera((0, 0, 60), (0, 0, 0), 50); k.rotation_euler = (0, 0, 0); k.data.type = 'ORTHO'; k.data.ortho_scale = h
+    H = 2400; render(nazwa, round(H * w / h), H, 130, True); zapisz(nazwa, rogi(t))
+@scena
+def ramka_ios(): ramka_('ios', 'grafit', 'ramka_ios')
+@scena
+def ramka_and(): ramka_('and', 'stal', 'ramka_and')
+# Plakat na prawdziwym stole ze zdjęcia „mrozona”: kamera ustawiona tak samo jak w aparacie, stół tylko łapie cień
+def plakat_na_stole(firma):
+    czysc(); swiat('#d9cdbd', .95); g = plakat(f'plakat.{firma}.png', -10.9, .4, 0, 7, 7, 'drewno', 19.5, ('#4a3526', '#6b4f39'))
+    bpy.ops.mesh.primitive_plane_add(size=400); bpy.context.object.is_shadow_catcher = True
+    lampa(46, -70, 62, (-10, 0, 9), 38000, 34, '#fff4e6', 34); lampa(-60, -50, 50, (-10, 0, 9), 9000, 40, '#ffedd8', 40)
+    kamera((0, -153, 31), (0, -153 + math.cos(R(6.56)), 31 - math.sin(R(6.56))), 126.7); render(f'stol_{firma}', 2464, 1640, 150, True)
+@scena
+def stol_kulka(): plakat_na_stole('kulka')
+@scena
+def stol_rolek(): plakat_na_stole('rolek')
 # ---------------------------------------------------------------- F: ostre słońce, przedmioty, mocne kolory tła
 def slonce_f(kier=(-.75, .5, -.62), sila=4.2, niebo=.42): slonce(kier, sila, .55, '#fff6e9'); swiat('#dbe7f5', niebo)
 @scena
