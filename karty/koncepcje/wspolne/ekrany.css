@@ -63,11 +63,6 @@
 .dd .mini .kr{zoom:.935;box-shadow:0 16px 40px -14px rgb(0 0 0/.5)}
 .dd-b{margin-top:34px;padding:0 20px;display:grid;gap:12px;text-align:center;font-size:14px}
 .dd-b b{display:flex;align-items:center;justify-content:center;gap:11px;height:64px;border-radius:14px;background:#000;color:#fff;font-size:20px;font-weight:500}
-/* Aparat */
-.ap{height:100%;background:#000;color:#fff}.ap-w{position:absolute;left:0;right:0;top:96px;height:560px;overflow:hidden;background:#777 center/cover}
-.ap-r{position:absolute;inset:0;width:100%;height:100%}
-.ap-c{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#FFD60A;color:#111;border-radius:99px;padding:11px 19px;font-size:16px;font-weight:600;white-space:nowrap}
-.ap-s{position:absolute;left:50%;bottom:66px;width:74px;height:74px;margin-left:-37px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
 /* Blokada */
 .bl{height:100%;background:var(--bt);color:#fff}.bl-z{text-align:center;padding-top:34px;font-size:21px;font-weight:500}.bl-z b{display:block;font-size:98px;font-weight:600;letter-spacing:-4px;line-height:1}
 .bl-p{position:absolute;left:12px;right:12px;bottom:118px;background:rgb(255 255 255/.88);color:#111;border-radius:24px;padding:14px;display:flex;gap:12px;align-items:center;font-size:15.500px;line-height:1.3}.bl-p b{font-weight:600;display:flex;justify-content:space-between}.bl-p b i{font-style:normal;font-weight:400;opacity:.55}.bl-p>div{flex:1}

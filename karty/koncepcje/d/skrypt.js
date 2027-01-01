@@ -32,7 +32,7 @@ document.querySelectorAll('.tl').forEach(t => skala.observe(t));
   const czysty = t => t.replace(/[&<>"]/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
   const rysuj = () => { const b = BRANZE[branza], nazwa = pole_.value.trim() || 'Twoja firma', [x, y, dx, dy, r] = MIEJSCE[b.w];
     ekran.innerHTML = rama('ios', '', `${STAN}<div class="w-gora"><span>Gotowe</span><i>${KROPKI}</i></div>
-      <div class="kr" style="--tlo:${b.tlo};--tekst:${b.tekst}"><div class="kr-g"><span class="lg lg-szkic" style="--dl:${Math.max(nazwa.length, 11)}"><b>${czysty(nazwa)}</b></span>${pole('Pieczątki', `${b.n} z ${b.max}`, 1)}</div>
+      <div class="kr" style="--tlo:${b.tlo};--tekst:${b.tekst}"><div class="kr-g"><span class="lg lg-szkic${nazwa.length > 24 ? ' dluga' : ''}" style="--dl:${nazwa.length};--sl:${Math.max(...nazwa.split(/\s+/).map(s => s.length))}"><b>${czysty(nazwa)}</b></span>${pole('Pieczątki', `${b.n} z ${b.max}`, 1)}</div>
       <svg class="ps" viewBox="0 0 378 150">${zdjecie('b_' + branza)}${b.od ? przejscie('prz', b.tlo, ...b.od) : ''}${siatkaPieczatek(b.n, b.max, { wRzedzie: b.w, x, y, dx, dy, r, ...b.p })}</svg>
       <div class="kr-p">${pole('Nagroda', b.nagroda)}${pole('Brakuje', b.max - b.n, 1)}</div><div class="kr-q"><span>${kodQR('karta', 'kulka')}</span></div></div><div class="w-stos"><b></b><b></b><b></b></div>`);
     if (widac) stol.style.backgroundImage = `url(../wspolne/obrazy/d_${branza}.webp)`; stol.dataset.branza = branza; };

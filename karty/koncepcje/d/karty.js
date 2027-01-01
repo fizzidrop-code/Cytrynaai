@@ -54,6 +54,3 @@ PLAKAT.rolek = () => `<img src="${ZDJECIA}p_rolek.webp" alt="" style="position:a
 PLAKAT.spokoj = () => `${naPlakacie('spokoj', 'left:52px;top:48px')}<h4 style="position:absolute;left:52px;top:150px;font:400 64px/1.08 Marcellus;white-space:nowrap">Sześć pieczątek<br>i masaż w&nbsp;prezencie</h4>
   <img src="${ZDJECIA}p_spokoj.webp" alt="" style="position:absolute;left:0;bottom:0;width:740px;height:706px;object-fit:cover;object-position:50% 100%">
   <div class="q" style="position:absolute;right:52px;bottom:52px;width:276px;padding:24px 24px 20px;text-align:center;color:#24382F">${kodQR('plakat', 'spokoj')}<p style="font-size:22px;line-height:1.25;font-weight:500;margin-top:16px">Zeskanuj i dodaj<br>kartę do telefonu</p></div>`;
-
-/* Strona po zeskanowaniu: przy ciemnej karcie tło jest jasne, w drugim kolorze firmy, żeby karta była dobrze widoczna */
-{ const dodaj = EKRAN.dodaj; EKRAN.dodaj = (id, n, o) => { const f = FIRMY[id]; return id === 'rolek' ? dodaj(id, n, o).replace(`class="dd" style="${zmienne(f)}"`, `class="dd" style="--tlo:${f.tekst};--tekst:${f.tlo}"`) : dodaj(id, n, o); }; }

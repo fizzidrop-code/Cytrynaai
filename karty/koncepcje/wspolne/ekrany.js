@@ -1,10 +1,10 @@
 // Trzy wymyślone firmy demo: karty, ekrany telefonów i plakaty. Wspólne dla D, E i F.
 const FIRMY = {
-  kulka: { nazwa: 'Kulka', rodzaj: 'Bubble tea', max: 10, nagroda: 'Darmowa bubble tea', gen: 'Kulki',
+  kulka: { nazwa: 'Kulka', rodzaj: 'Bubble tea', max: 10, nagroda: 'Darmowa bubble tea',
     tlo: '#E9DDF7', tekst: '#3A1D5C', znak: '#7A3FC0', bt: '#4B2A75' },
-  rolek: { nazwa: 'Osiem Rolek', rodzaj: 'Sushi', max: 8, nagroda: 'Darmowy zestaw maki', gen: 'Ośmiu Rolek',
+  rolek: { nazwa: 'Osiem Rolek', rodzaj: 'Sushi', max: 8, nagroda: 'Darmowy zestaw maki',
     tlo: '#14161F', tekst: '#F5F1E8', znak: '#E5484D', bt: '#1E2130' },
-  spokoj: { nazwa: 'Spokój', rodzaj: 'Masaże', max: 6, nagroda: 'Darmowy masaż 30 min', gen: 'Spokoju',
+  spokoj: { nazwa: 'Spokój', rodzaj: 'Masaże', max: 6, nagroda: 'Darmowy masaż 30 min',
     tlo: '#E3EAE1', tekst: '#24382F', znak: '#527562', bt: '#3C5447' },
 };
 const kodQR = (rodzaj, id) => `<svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${KODY[rodzaj][id]}"/></svg>`;
@@ -95,7 +95,6 @@ const EKRAN = {
     return rama(o.typ || 'and', '', `<div class="ob" style="${zmienne(f)}">${STAN}<div class="ob-g">${logo(id, 26)}<span>${o.kto || 'Ola'}</span></div><div class="ob-s"><p>Karta klienta</p><div class="ob-l">${n}<small>z ${f.max}</small></div><p>${pelna ? 'Komplet. Można wydać nagrodę.' : `Do nagrody brakuje ${f.max - n}`}</p><div class="ob-r">${Array.from({ length: f.max }, (_, k) => `<i class="${k < n ? 'jest' : ''}"></i>`).join('')}</div></div>
     <div class="ob-b"><${B} class="gl" ${o.zywe ? 'data-r="glowny"' : ''}>${pelna ? 'Wydaj nagrodę' : '+1 pieczątka'}</${Z}><${B} class="${n ? '' : 'ns'}" ${o.zywe ? `data-r="cofnij"${n ? '' : ' disabled'}` : ''}>Cofnij</${Z}></div><div class="ob-h">${(o.log || [['Dodano pieczątkę', '12:40']]).map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}</div></div>`); },
   dodaj: (id, n, o = {}) => { const f = FIRMY[id], and = o.typ === 'and', pasekAdresu = `<div class="dd-a">Karta ${f.gen}</div>`; return rama(and ? 'and' : 'ios', '', `<div class="dd" style="${zmienne(f)}">${STAN}${and ? pasekAdresu : ''}<h4>Twoja karta jest gotowa</h4><p>Zbierz ${f.max} pieczątek, a nagroda jest Twoja: ${f.nagroda.toLowerCase()}.</p><div class="mini">${kartaApple(id, 0, false, true)}</div><div class="dd-b"><b>${PORTFEL[and ? 'google' : 'apple']}Dodaj do ${and ? 'Google' : 'Apple'} Wallet</b><span>Bez instalowania aplikacji i bez hasła</span></div>${and ? '' : pasekAdresu}</div>`); },
-  aparat: (id, tlo) => rama('ios', 'noc', `<div class="ap">${STAN}<div class="ap-w" style="background-image:url(${tlo})"><svg class="ap-r" viewBox="0 0 393 560" fill="none" stroke="#FFD60A" stroke-width="4" stroke-linecap="round"><path data-ramka d=""/></svg><span class="ap-c">Otwórz kartę ${FIRMY[id].gen}</span></div><span class="ap-s"></span></div>`),
   blokada: (id, n) => { const f = FIRMY[id], b = f.max - n; return rama('ios', 'noc', `<div class="bl" style="${zmienne(f)}">${STAN}<div class="bl-z">czwartek, 14 stycznia<b>12:40</b></div><div class="bl-p">${ZNAK[id](40)}<div><b>${f.nazwa}<i>teraz</i></b>Masz ${n} z ${f.max} pieczątek. ${b ? `Do nagrody brakuje ${b}.` : 'Nagroda czeka na Ciebie.'}</div></div></div>`); },
 };
 

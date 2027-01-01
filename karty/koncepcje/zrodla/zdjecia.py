@@ -216,8 +216,7 @@ def telefony():
     caly_telefon('ob.kulka.7.krok', 'and', 't_obsluga')
 @zadanie
 def ramki():
-    for t in ('ios', 'and'):
-        i = Image.open(os.path.join(RAMKI, f'ramka_{t}.png')); i = i.resize((round(i.width * .625), 1500), Image.LANCZOS); i.save(os.path.join(WY, f'ramka_{t}.webp'), quality=90, method=6); print(t, i.size, os.path.getsize(os.path.join(WY, f'ramka_{t}.webp')) // 1024, 'KB')
+    i = Image.open(os.path.join(RAMKI, 'ramka_ios.png')); i = i.resize((round(i.width * .625), 1500), Image.LANCZOS); i.save(os.path.join(WY, 'ramka_ios.webp'), quality=90, method=6); print('ramka_ios', i.size)
 
 if __name__ == '__main__':
     for n in sys.argv[3:] or ZADANIA: ZADANIA[n]()
