@@ -1,0 +1,1 @@
+export default function Brak() { return <main className="waska"><h1>Nie ma takiej strony</h1><p>Adres jest nieaktualny, karta została usunięta albo Twoje konto nie ma tu dostępu.</p><p><a href="/">Strona główna</a> <a href="/odzyskaj">Odzyskaj kartę</a> <a href="/panel">Panel</a></p></main>; }

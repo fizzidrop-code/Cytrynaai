@@ -1,0 +1,70 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { useFormStatus } from 'react-dom';
+import { zmien, type Odp } from '@/app/akcje';
+import type { Akcja, Stan } from '@/lib/karty';
+import { pieczatek } from '@/lib/wyglad';
+
+export function Guzik({ children, className = 'guzik', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { pending } = useFormStatus(); return <button type="submit" {...p} className={className} disabled={pending || p.disabled}>{children}</button>;
+}
+/** Formularz z komunikatem o błędzie. Pokazuje też jednorazowo nowe hasło. Po błędzie wpisane pola zostają */
+export function Formularz({ akcja, guzik, children, dalej, className }: { akcja: (s: Odp, f: FormData) => Promise<Odp>; guzik: string; children: React.ReactNode; dalej?: string; className?: string }) {
+  const [odp, wyslij, trwa] = useActionState(akcja, null), ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (odp?.haslo) ref.current?.reset(); }, [odp]);
+  return <form ref={ref} className={className} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => wyslij(f)); }}>
+    {dalej && <input type="hidden" name="dalej" value={dalej} />}{children}
+    <button className="guzik" disabled={trwa}>{guzik}</button>
+    <div role="status">{odp?.blad && <p className="blad">{odp.blad}</p>}{odp?.ok && <p className="dobrze">{odp.ok}</p>}{odp?.haslo && <NoweHaslo {...odp} />}</div></form>;
+}
+const NoweHaslo = ({ login, haslo }: { login?: string; haslo?: string }) => <div className="haslo"><p>Zapisz te dane teraz. Hasło nie pokaże się drugi raz.</p><dl><dt>Login</dt><dd>{login}</dd><dt>Hasło</dt><dd>{haslo}</dd></dl></div>;
+export function ResetHasla({ akcja }: { akcja: () => Promise<Odp> }) {
+  const [odp, ustaw] = useState<Odp>(null), [trwa, start] = useTransition(), [pytam, pytaj] = useState(false);
+  if (odp?.haslo) return <NoweHaslo {...odp} />;
+  return pytam ? <span className="pewne">Stare hasło przestanie działać. <button disabled={trwa} onClick={() => start(async () => ustaw(await akcja()))}>Utwórz nowe</button><button onClick={() => pytaj(false)}>Anuluj</button></span> : <button onClick={() => pytaj(true)}>Nowe hasło</button>;
+}
+
+/** Ekran pracownika po zeskanowaniu karty */
+export function Obsluga({ kod, stan: start, nagroda }: { kod: string; stan: Stan; nagroda: string }) {
+  const [stan, ustaw] = useState(start), [info, powiedz] = useState<{ ok: boolean; tekst: string } | null>(null), [zajete, zajmij] = useState(false), [pewne, pytaj] = useState(false);
+  const blokada = useRef(false);
+  const klik = async (a: Akcja) => {
+    if (blokada.current) return; blokada.current = true; zajmij(true); pytaj(false);
+    const od = Date.now();
+    try { const w = await zmien(kod, a, stan.wersja); powiedz(w); if (w.stan) ustaw(w.stan); }
+    catch { powiedz({ ok: false, tekst: 'Brak połączenia. Odśwież stronę i sprawdź, czy pieczątka się dodała.' }); }
+    // Przycisk wraca po 1,6 sekundy, żeby podwójne stuknięcie nie dodało drugiej pieczątki
+    setTimeout(() => { blokada.current = false; zajmij(false); }, a === 'dodaj' ? Math.max(0, 1600 - (Date.now() - od)) : 300);
+  };
+  const pelna = stan.pieczatki >= stan.prog;
+  return <section className="ob" aria-label="Pieczątki">
+    <p className="ob-l"><b>{stan.pieczatki}</b> z {stan.prog}</p>
+    <div className="ob-r" aria-hidden="true">{Array.from({ length: stan.prog }, (_, k) => <i key={k} className={k < stan.pieczatki ? 'j' : ''} />)}</div>
+    <p className="ob-n">{pelna ? `Komplet. Nagroda: ${nagroda}` : `Do nagrody brakuje: ${pieczatek(stan.prog - stan.pieczatki)}`}</p>
+    <p className={info ? (info.ok ? 'ob-i ok' : 'ob-i nie') : 'ob-i'} role="status">{info?.tekst}</p>
+    {pewne ? <div className="ob-b"><p>Klient dostał nagrodę? Karta wróci do zera i nie da się tego cofnąć.</p><button className="gl" disabled={zajete} onClick={() => klik('nagroda')}>Tak, wydana</button><button onClick={() => pytaj(false)}>Jeszcze nie</button></div>
+      : <div className="ob-b">{pelna ? <button className="gl" disabled={zajete} onClick={() => pytaj(true)}>Wydaj nagrodę</button> : <button className="gl" disabled={zajete} onClick={() => klik('dodaj')}>+1 pieczątka</button>}
+        <button disabled={zajete || !stan.cofnij} onClick={() => klik('cofnij')}>Cofnij</button>
+        {!pelna && <button disabled>Wydaj nagrodę</button>}</div>}
+  </section>;
+}
+
+/** Karta na telefonie klienta odświeża się sama, gdy jest widoczna */
+export function Odswiezaj() {
+  const r = useRouter();
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) r.refresh(); }, 4000), w = () => { if (!document.hidden) r.refresh(); }; document.addEventListener('visibilitychange', w); return () => { clearInterval(t); document.removeEventListener('visibilitychange', w); }; }, [r]);
+  return null;
+}
+export function Kopiuj({ tekst }: { tekst: string }) {
+  const [jest, ustaw] = useState(false), [moze, sprawdz] = useState(false);
+  // Przeglądarki pozwalają kopiować tylko na stronach z HTTPS i na localhost
+  useEffect(() => sprawdz(!!navigator.clipboard), []);
+  return moze ? <button className="guzik lekki" onClick={async () => { await navigator.clipboard.writeText(tekst); ustaw(true); }}>{jest ? 'Skopiowany' : 'Kopiuj kod'}</button> : null;
+}
+/** Pole na czytnik kodów podłączony do komputera: działa jak klawiatura, więc musi mieć kursor */
+export function PoleCzytnika() {
+  const ref = useRef<HTMLInputElement>(null); useEffect(() => { if (matchMedia('(pointer:fine)').matches) ref.current?.focus(); }, []);
+  return <input ref={ref} id="kod" name="kod" autoComplete="off" autoCapitalize="none" spellCheck={false} required />;
+}
+export const Drukuj = () => <button className="guzik" onClick={() => print()}>Drukuj albo zapisz PDF</button>;
