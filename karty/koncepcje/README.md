@@ -41,4 +41,4 @@ python zrodla/rendery.py tex full 1 d_hero d_hero_m
 python zrodla/obrazy.py full full
 ```
 
-`kody.py` wymaga `pip install segno`, a `rendery.py` i `obrazy.py` wymagają `pip install bpy pillow` (Python 3.13). Zdjęcie `d_krok1` potrzebuje w folderze `tex` obrazu `aparat.png`, czyli ekranu aparatu z gotowym `d_widok`.
+`kody.py` wymaga `pip install segno`, a `rendery.py` i `obrazy.py` wymagają `pip install bpy pillow` (Python 3.13). `obrazy.py` przy okazji usuwa z krawędzi telefonów białe odbicia słońca (`retusz.py`). Zdjęcie `d_krok1` potrzebuje w folderze `tex` obrazu `aparat.png`, czyli ekranu aparatu z gotowym `d_widok`.

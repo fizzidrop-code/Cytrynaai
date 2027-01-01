@@ -118,7 +118,7 @@ def telefon(ekran, typ='ios', ramka='tytan', sila=1):
         for y in (h / 2 - 1.75, -h / 2 + 1.75):
             bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); a = siatka('antena', bm, ant, False); a.scale = (.02, .055, t - .3); a.location = (sx * (w / 2 - .0085), y, 0); cz.append(a)
     for o in cz: o.parent = grupa
-    grupa['w'], grupa['h'], grupa['t'], grupa['sw'], grupa['sh'] = w, h, t, sw, sh
+    grupa['w'], grupa['h'], grupa['t'], grupa['sw'], grupa['sh'], grupa['r'] = w, h, t, sw, sh, r
     return grupa
 
 def postaw(o, x, y, z=0, odchyl=12, obrot=0):
@@ -185,8 +185,33 @@ def kamera(poz, cel, ogn, ostrosc=None, f=None, sx=0, sy=0, przechyl=0):
     if f: c.dof.use_dof = True; c.dof.aperture_fstop = f; c.dof.focus_distance = (Vector(ostrosc or cel) - Vector(poz)).length
     bpy.context.scene.camera = o; return o
 
+def krawedzie(nazwa):
+    """Zapisuje, gdzie na zdjęciu widać czarną krawędź szyby telefonów. obrazy.py usuwa z niej białe punkty, czyli odbicia słońca, które wyglądają jak pyłek"""
+    bpy.context.view_layer.update(); s = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); W, H = s.render.resolution_x, s.render.resolution_y; oko = s.camera.matrix_world.translation; linie = []; skala = 0
+    def widac(tel, p):
+        o, k = oko.copy(), (p - oko).normalized()
+        for _ in range(8):
+            jest, m, _n, _i, ob, _m = s.ray_cast(dg, o, k)
+            if not jest: return True
+            if ob.original.visible_camera: return ob.original.parent == tel
+            o = m + k * .002
+        return False
+    na = lambda p: (lambda q: (q.x * W, (1 - q.y) * H))(world_to_camera_view(s, s.camera, p))
+    for tel in [o for o in s.objects if 'sw' in o]:
+        m, d = tel.matrix_world, .15 + .09; q = obrys(tel['w'] - d, tel['h'] - d, tel['r'] - d / 2); z = tel['t'] / 2 + .024; ciag = []
+        skala = max(skala, math.dist(na(m @ Vector((-1, 0, z))), na(m @ Vector((1, 0, z)))) / 2)
+        for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+            n = max(1, int(math.dist((x0, y0), (x1, y1)) / .06))
+            for i in range(n):
+                p = m @ Vector((x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, z)); x, y = na(p)
+                if -5 < x < W + 5 and -5 < y < H + 5 and widac(tel, p): ciag.append((round(x, 1), round(y, 1)))
+                elif ciag: linie.append(ciag); ciag = []
+        if ciag: linie.append(ciag)
+    json.dump({'szer': round(.09 * skala, 2), 'linie': [l for l in linie if len(l) > 1]}, open(os.path.join(OUT, nazwa + '.json'), 'w'))
+
 def render(nazwa, w, h, probki=110, alfa=False):
     s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = int(w * SKALA), int(h * SKALA); s.render.resolution_percentage = 100
+    if not alfa: krawedzie(nazwa)
     s.cycles.samples = int(probki * .42); s.render.film_transparent = alfa; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA' if alfa else 'RGB'
     s.render.filepath = os.path.join(OUT, nazwa + '.png'); t = time.time(); bpy.ops.render.render(write_still=True); print(f'== {nazwa} {time.time() - t:.0f}s', flush=True)
 

@@ -1,10 +1,12 @@
 """Zamienia rendery PNG na WebP dla stron, przycina telefony E i zapisuje rogi ekranów. Użycie: python obrazy.py <folder pełnych> <folder zapasowy>"""
 import sys, os, json, glob
 from PIL import Image
+sys.dont_write_bytecode = True
+from retusz import retusz
 tu = os.path.dirname(os.path.abspath(__file__)); cel = os.path.join(tu, '../wspolne/obrazy'); A, B = sys.argv[1:3]; rogi = {}
 KADR = {'d_krok2': (0, 0, 2130, 1624)}  # bez uciętego napisu na pasku adresu przy dolnej krawędzi
 for n in sorted({os.path.basename(p)[:-4] for d in (A, B) for p in glob.glob(d + '/*.png')} - {'d_widok'}):
-    skad = A if os.path.exists(f'{A}/{n}.png') else B; m = Image.open(f'{skad}/{n}.png')
+    skad = A if os.path.exists(f'{A}/{n}.png') else B; m = retusz(Image.open(f'{skad}/{n}.png'), f'{skad}/{n}.json')[0]
     if n in KADR: m = m.crop(KADR[n])
     if n in ('e_obsluga', 'e_klient', 'e_dodaj'):
         a = m.getchannel('A').point(lambda v: 255 if v > 8 else 0); x0, y0, x1, y1 = a.getbbox(); W, H = m.size; s = 8 * W // 880
