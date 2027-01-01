@@ -21,7 +21,7 @@ const ile = (n, a, b, c) => `${n}\u00a0${n === 1 ? a : n % 10 > 1 && n % 10 < 5 
 
 /* Operacje z dziś i z wczoraj. Z nich wynika, kto był ostatnio i ile ma pieczątek */
 const OPER = [
-  ['dziś', '12:40', 'plus', 'Ania K.', 'Ola', 7], ['dziś', '12:31', 'cofnij', 'Tomek W.', 'Marek', 3], ['dziś', '12:30', 'plus', 'Tomek W.', 'Marek', 4], ['dziś', '12:30', 'plus', 'Tomek W.', 'Marek', 3],
+  ['dziś', '12:40', 'plus', 'Ania K.', 'Ola', 7], ['dziś', '12:31', 'cofnij', 'Tomek W.', 'Marek', 3], ['dziś', '12:30', 'plus', 'Tomek W.', 'Marek', 4], ['dziś', '12:26', 'plus', 'Tomek W.', 'Marek', 3],
   ['dziś', '11:58', 'nagroda', 'Zuzanna M.', 'Ola', 0], ['dziś', '11:42', 'plus', 'Kuba L.', 'Marek', 10], ['dziś', '11:20', 'plus', 'Natalia S.', 'Ola', 5], ['dziś', '11:04', 'plus', 'Piotr Z.', 'Ola', 1], ['dziś', '10:47', 'plus', 'Maja B.', 'Marek', 9],
   ['wczoraj', '19:12', 'plus', 'Bartek G.', 'Iga', 6], ['wczoraj', '18:40', 'plus', 'Hania C.', 'Iga', 8], ['wczoraj', '17:55', 'nagroda', 'Filip D.', 'Iga', 0], ['wczoraj', '17:21', 'plus', 'Ewa R.', 'Ola', 2], ['wczoraj', '16:08', 'plus', 'Szymon J.', 'Ola', 10], ['wczoraj', '15:30', 'plus', 'Julia N.', 'Marek', 4], ['wczoraj', '13:02', 'plus', 'Adam P.', 'Marek', 7],
 ].map(([dzien, godz, typ, kto, kto2, stan]) => ({ dzien, godz, typ, kto, kto2, stan }));
@@ -44,9 +44,9 @@ const GRUPY = {
 for (const g of Object.values(GRUPY)) g.ile = KLIENCI.filter(g.f).length;
 const kiedy = k => k.dni === 0 ? `dziś, ${k.godz}` : k.dni === 1 ? `wczoraj, ${k.godz}` : `${k.dni} dni temu`;
 
-/* Pieczątki dzień po dniu. Dwa ostatnie dni zgadzają się z historią */
+/* Pieczątki dzień po dniu: najwięcej w weekend. Dwa ostatnie dni zgadzają się z historią */
 const suma = a => a.reduce((x, y) => x + y, 0), dzis = d => OPER.filter(o => o.dzien === d).reduce((s, o) => s + (o.typ === 'plus') - (o.typ === 'cofnij'), 0);
-const DNI = [5, 6, 9, 12, 10, 4, 5, 6, 6, 8, 13, 11, 5, 4, 7, 6, 9, 14, 12, 5, 6, 5, 7, 8, 13, 11, 6, 7, dzis('wczoraj'), dzis('dziś')], MIES = suma(DNI);
+const TYDZIEN = [12, 5, 5, 6, 6, 9, 13], DNI = Array.from({ length: 30 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - 29 + k); return k > 27 ? dzis(k > 28 ? 'dziś' : 'wczoraj') : TYDZIEN[d.getDay()] + [0, 1, -1, 1, 0, -1][k % 6]; }), MIES = suma(DNI);
 const OBSLUGA = [['Ola', 'dziś, 12:40', .44], ['Marek', 'dziś, 12:31', .33], ['Iga', 'wczoraj, 19:12', 0]].map(([kto, kiedy, c]) => ({ kto, kiedy, ile: Math.round(MIES * c), jest: true }));
 OBSLUGA[2].ile = MIES - OBSLUGA[0].ile - OBSLUGA[1].ile;
 

@@ -161,9 +161,9 @@ DLON2 = [([(2708, 1216), (2721, 1245), (2735, 1278), (2746, 1322), (2750, 1365),
     ([(3685, 1648), (3673, 1694), (3665, 1775), (3663, 1832), (3671, 1907), (3682, 1976), (3705, 2004), (3745, 1998), (3800, 1965), (3860, 1870), (3878, 1780), (3850, 1700), (3790, 1642), (3730, 1628)], 1.4)]
 DLON3 = [([(1790, 1752), (1840, 1768), (1862, 1800), (1876, 1850), (1884, 1910), (1884, 1960), (1876, 2010), (1860, 2070), (1835, 2130), (1780, 2180), (1650, 2200), (1560, 2060), (1620, 1880), (1720, 1780)], 5.)]
 def dlon1(ekran, wyc, skala): return w_dloni('dlon1', wyc, ekran, [(2931, 756), (4043, 775), (3976, 3110), (2864, 3062)], DLON1, skala=skala, barwa=dict(nasyc=.86, cienie=.035, gamma=.9, balans=(.99, 1, 1.05)))
-def dlon2(ekran, wyc, skala): return w_dloni('dlon2', wyc, ekran, [(2709, 566), (3716, 586), (3682, 2660), (2686, 2656)], DLON2, skala=skala, ostrosc=(1.2, 1.2), brzeg=(1.6, 1.4), balans=(.985, .985, .97), kier=(14, 18), ziarno=.006, barwa=dict(nasyc=.9, balans=(1.045, 1, .955), gamma=1.02))
+def dlon2(ekran, wyc, skala): return w_dloni('dlon2', wyc, ekran, [(2709, 566), (3716, 586), (3682, 2660), (2686, 2656)], DLON2, skala=skala, scisnij=10, ostrosc=(1.2, 1.2), brzeg=(1.6, 1.4), balans=(.985, .985, .97), kier=(14, 18), ziarno=.006, barwa=dict(nasyc=.9, balans=(1.045, 1, .955), gamma=1.02))
 def dlon3(ekran, wyc, skala): return w_dloni('dlon3', wyc, ekran, [(1852, 576), (3806, 576), (3834, 4680), (1830, 4680)], DLON3, skala=skala, ostrosc=(1.6, 1.6), brzeg=(2.4, 2.4), balans=(.99, .98, .965), ziarno=.012, barwa=dict(nasyc=.72, balans=(1, .99, .97)),
-    zamaluj=([(1835, 540), (2260, 540), (2260, 620), (1960, 900), (1835, 900)], [(3830, 540), (3400, 540), (3400, 620), (3700, 900), (3830, 900)]))
+    zamaluj=([(1835, 540), (3830, 540), (3830, 900), (3700, 900), (3400, 650), (2260, 650), (1960, 900), (1835, 900)],))
 def dwa(o, nazwa, wyc, sk, duzy, maly, w, wm, q=82, qm=80):
     """Z jednego zdjęcia kadr na komputer i kadr na telefon, podane w pikselach oryginału"""
     for (x0, y0, x1, y1), n, sz, j in ((duzy, nazwa, w, q), (maly, nazwa + '_m', wm, qm)):
