@@ -14,8 +14,10 @@
 .w-gora{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 14px;font-size:17px;font-weight:500}
 .w-gora i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgb(127 127 135/.2)}
 .w-stos{position:absolute;left:8px;right:8px;bottom:0;height:74px}
-.w-stos b{position:absolute;inset:0;border-radius:13px;background:#b9bcc2;box-shadow:0 -1px 3px rgb(0 0 0/.18)}
-.w-stos b+b{top:22px;background:#8d9299}.w-stos b+b+b{top:44px;background:#d5d7da}
+/* Pozostałe karty w portfelu, schowane na dole ekranu */
+.w-stos b{position:absolute;inset:0;border-radius:13px;background:#eef0f3;box-shadow:0 -1px 2px rgb(0 0 0/.1)}
+.w-stos b+b{top:22px;background:#e2e5ea}.w-stos b+b+b{top:44px;background:#d4d8df}
+.noc .w-stos b{background:#16171b;box-shadow:0 -1px 0 rgb(255 255 255/.09)}.noc .w-stos b+b{background:#1e2025}.noc .w-stos b+b+b{background:#282a31}
 /* Karta Apple */
 .kr{width:377px;margin:0 auto;border-radius:13px;overflow:hidden;background:var(--tlo);color:var(--tekst);font-family:Inter,system-ui,sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 22px -8px rgb(0 0 0/.35)}
 .kr-g{display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 15px}
@@ -41,7 +43,7 @@
 .gk svg.ps{width:100%;height:auto}
 /* Pracownik */
 .ob{height:100%;display:flex;flex-direction:column;background:#fff;color:#16181b}
-.ob-g{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid #e7e8ea;font-size:15px;color:#5c6167}
+.ob-g{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid #e7e8ea;font-size:16px;color:#33373c}
 .ob-s{padding:30px 22px 0}
 .ob-s p{font-size:17px;color:#5c6167}
 .ob-l{font-size:76px;font-weight:600;letter-spacing:-3.500px;line-height:1;margin:8px 0 18px;font-variant-numeric:tabular-nums}
@@ -54,13 +56,13 @@
 .ob-h{margin-top:auto;padding:0 22px 44px;font-size:15px;color:#5c6167;display:grid;gap:9px}.ob-h div{display:flex;justify-content:space-between}
 /* Strona po skanie */
 .dd{height:100%;background:var(--tlo);color:var(--tekst);display:flex;flex-direction:column}
-.dd-a{margin:4px 16px 0;height:44px;border-radius:14px;background:color-mix(in srgb,var(--tekst) 9%,transparent);display:grid;place-items:center;font-size:15px}
-.dd h4{font-size:32px;line-height:1.12;letter-spacing:-.8px;font-weight:600;padding:30px 24px 0}
-.dd p{padding:12px 24px 0;font-size:17px;line-height:1.4;opacity:.82}
-.dd .mini{height:300px;margin-top:28px;clip-path:inset(-40px -40px 0);display:grid;justify-items:center}
-.dd .mini .kr{zoom:.84;box-shadow:0 16px 40px -14px rgb(0 0 0/.5)}
-.dd-b{margin-top:auto;padding:0 20px 42px;display:grid;gap:12px;text-align:center;font-size:14px}
-.dd-b b{display:flex;align-items:center;justify-content:center;gap:11px;height:60px;border-radius:14px;background:#000;color:#fff;font-size:18px;font-weight:500}
+.ios .dd-a{margin:auto 16px 32px;border-radius:22px}.dd-a{margin:4px 16px 0;height:44px;border-radius:14px;background:color-mix(in srgb,var(--tekst) 9%,transparent);display:grid;place-items:center;font-size:15px}
+.dd h4{font-size:30px;line-height:1.12;letter-spacing:-.9px;font-weight:600;padding:26px 20px 0;white-space:nowrap}.ios .dd h4{padding-top:34px}
+.dd p{padding:12px 20px 0;font-size:17px;line-height:1.4;opacity:.82}
+.dd .mini{margin-top:28px;display:grid;justify-items:center}.kr-d{height:18px}
+.dd .mini .kr{zoom:.935;box-shadow:0 16px 40px -14px rgb(0 0 0/.5)}
+.dd-b{margin-top:34px;padding:0 20px;display:grid;gap:12px;text-align:center;font-size:14px}
+.dd-b b{display:flex;align-items:center;justify-content:center;gap:11px;height:64px;border-radius:14px;background:#000;color:#fff;font-size:20px;font-weight:500}
 /* Aparat */
 .ap{height:100%;background:#000;color:#fff}.ap-w{position:absolute;left:0;right:0;top:96px;height:560px;overflow:hidden;background:#777 center/cover}
 .ap-r{position:absolute;inset:0;width:100%;height:100%}

@@ -1,63 +1,133 @@
 # Sceny. Osobno od narzędzi, żeby łatwo zmieniać kadr i światło.
 GIPS = '#ebe7df'
 def studio(kolor=GIPS, slonko=3.1, kier=(.62, .55, -.62), okn=True, cel=(0, 0, 6), swiatlo=.62):
-    s = czysc(); swiat('#eef2f7', swiatlo); m = szum(mat(kolor, .85), 1.6, .1, .05); slonce(kier, slonko, 1.6)
+    KIER[0] = kier; s = czysc(); swiat('#eef2f7', swiatlo); m = szum(mat(kolor, .85), 1.6, .1, .05); slonce(kier, slonko, 1.6)
     if okn: okno(kier, cel, 90, 46, 40, 3, 2, 3)
     return s, m
 
-@scena
-def d_hero(nazwa='d_hero', mob=False):
-    s, g = studio(cel=(3, 4, 9)); tlo(g, 22, 10)
-    b = szum(mat('#f1ece2', .85), 2.2, .12, .05)
-    pudlo(13, 9, 5, b, -2.5, 6.5, 0, .14); pudlo(8.5, 5, 19, b, 10.6, 11, 0, .14); pudlo(12, 9.5, 2.4, b, 19.5, 4.5, 0, .14); walec(3.4, 9.5, b, 21, 9.4, 2.4, .14)
-    xk = .6 if mob else -3; pudlo(7, 3, 17, b, xk, 10.4, 5, .14)
-    k = telefon('and.kulka.7.png', 'and', 'jasny'); postaw(k, xk, 5.6, 5, 11, 7)
-    p = telefon('ios.spokoj.4.png', 'ios', 'tytan'); postaw(p, 8.9, 5.1, 0, 12, -5)
-    r = telefon('ios.rolek.5.noc.png', 'ios', 'grafit'); postaw(r, 17.4 if mob else 18.7, 2.6, 2.4, 14, -14)
-    if mob: kamera((9.4, -54, 17), (9, 4, 10.4), 78); render(nazwa, 1240, 1160)
-    else: kamera((-4, -70, 18), (-3.2, 4, 12), 48); render(nazwa, 2600, 1460)
-@scena
-def d_hero_m(): d_hero('d_hero_m', True)
+Z_GORY = (.6, -.52, -.64)  # w ujęciach z góry słońce pada z lewego górnego rogu
+def gips(k='#f1ece2'): return szum(mat(k, .85), 2.2, .12, .05)
+def maki_(x, y, z, ziarno, obrot, s=1, lezy=False):
+    g = rolka(0, 0, 0, ziarno, obrot, lezy); g.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Scale(s, 4) @ g.matrix_world.copy(); return g
+
+def cieplo(sila=.95): swiat('#f5f1ea', sila)
+def kartka(plik, x, y, z=0, obrot=0, wys=13.2):
+    """Plakat leżący płasko"""
+    w = wys * 740 / 1050; g = bpy.data.objects.new('kartka', None); bpy.context.collection.objects.link(g)
+    for o in (bryla('karton', w, wys, .06, [(0, 0), (0, .1)], mat('#f6f4ef', .7)), plaski('druk', w, wys, .06, .103, obraz(plik, polysk=False, papier=True))): o.parent = g
+    g.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(R(obrot), 4, 'Z'); return g
+def telefon_(n, typ, ramka): return telefon(n + '.png', typ, ramka)
 
 @scena
-def d_krok1():
-    s, g = studio(cel=(0, 2, 6)); tlo(g, 26, 12); plakat('plakat.spokoj.png', -4.4, 6, 0, 12, 7, 'drewno')
-    t = telefon('aparat.png', 'ios', 'tytan'); postaw(t, 6.6, -1.5, 0, 9, -16); kl = pudlo(4, 3, 9, szum(mat('#f1ece2', .85), 2.2, .12, .05), 7.8, 3.2, 0, .14, -16)
-    kamera((3, -58, 19), (.6, 2, 10.2), 70); render('d_krok1', 1500, 1500)
+def d_hero():
+    """Przed każdym telefonem leży tyle przedmiotów, ile pieczątek ma jego karta: 4 kamienie, 7 kulek, 5 rolek"""
+    s, g = studio(cel=(6, 4, 9), slonko=2.5); cieplo(); tlo(g, 24, 10); b = gips()
+    pudlo(8.6, 7, 5.6, b, 2.3, 9, 0, .14); pudlo(8.2, 3, 23, b, 3.2, 14.6, 0, .14); pudlo(13, 10, 1.6, b, 9.3, 2.4, 0, .14); pudlo(9.4, 8, 4.2, b, 17.0, 8.4, 0, .14)
+    a = telefon_('ios.spokoj.4', 'ios', 'tytan'); postaw(a, 2.2, 9.6, 5.6, 10, 9); k = telefon_('and.kulka.7', 'and', 'jasny'); postaw(k, 9.2, 3.6, 1.6, 10, 2); r = telefon_('ios.rolek.5.noc', 'ios', 'grafit'); postaw(r, 16.5, 8.4, 4.2, 11, -9)
+    stos(-1.1, 2.9, 0, ((2.3, 1.9, .95), (1.75, 1.5, .8), (1.3, 1.1, .68), (.85, .75, .5)))
+    perly([(4.5, .1, 1.6, .94), (6.2, -1.0, 1.6, .86), (7.9, -.2, 1.6, .9), (9.3, -1.5, 1.6, .8), (11.7, -.7, 1.6, .93), (13.4, .2, 1.6, .84), (14.3, -1.6, 1.6, .88)])
+    for n, (x, y, z, o) in enumerate(((16.9, 1.3, 0, 8), (19.1, 1.5, 0, -6), (17.95, 1.4, 1.9, 14), (17.3, 5.0, 4.2, -12), (19.5, 5.2, 4.2, 9))): maki_(x, y, z, n, o, .63, True)
+    kamera((-2, -70, 19), (1.9, 4, 10.7), 65.2); render('d_hero', 2600, 1480)
+@scena
+def d_hero_m():
+    """Ta sama scena ułożona w pionie: Kulka z przodu, dwa pozostałe telefony wyżej za nią. Osiem Rolek stoi z lewej, żeby przedni telefon nie zasłonił piątej pieczątki"""
+    s, g = studio(cel=(2, 4, 9), slonko=2.5); cieplo(); tlo(g, 24, 10); b = gips()
+    pudlo(9, 7, 6.6, b, -5.0, 9.4, 0, .14); pudlo(9, 7, 6.0, b, 5.0, 9.4, 0, .14); pudlo(17, 9, 1.2, b, 0, 2.4, 0, .14)
+    r = telefon_('ios.rolek.5.noc', 'ios', 'grafit'); postaw(r, -4.35, 9.2, 6.6, 10, 5); a = telefon_('ios.spokoj.4', 'ios', 'tytan'); postaw(a, 4.35, 9.0, 6.0, 10, -5); k = telefon_('and.kulka.7', 'and', 'jasny'); postaw(k, 0, 3.4, 1.2, 9, 1)
+    stos(6.45, 3.5, 1.2, ((1.5, 1.3, .7), (1.15, 1.0, .58), (.85, .75, .48), (.58, .52, .36)))
+    perly([(-4.5, -.3, 1.2, .74), (-3.2, -1.1, 1.2, .68), (-1.8, -.4, 1.2, .72), (-.5, -1.3, 1.2, .64), (1.6, -.8, 1.2, .74), (3.0, -.2, 1.2, .68), (4.0, -1.2, 1.2, .7)])
+    for n, (x, y, z, o) in enumerate(((-7.3, 3.3, 1.2, 8), (-5.6, 3.5, 1.2, -6), (-6.45, 3.4, 2.6, 14), (-7.5, 5.9, 6.6, -12), (-5.9, 6.1, 6.6, 9))): maki_(x, y, z, n, o, .46, True)
+    kamera((-1, -66, 21), (.05, 4, 10.9), 113); render('d_hero_m', 1240, 1600)
+
 @scena
 def d_widok():
     """Obraz z aparatu: sam plakat"""
-    s, g = studio(cel=(0, 2, 6)); tlo(g, 26, 12); p = plakat('plakat.spokoj.png', 0, 4, 0, 3, 7, 'drewno'); k = kamera((1.5, -34, 15), (0, 4, 11.2), 50)
+    s, g = studio(cel=(0, 2, 6), slonko=2.5); cieplo(); tlo(g, 26, 12); p = plakat('plakat.spokoj.png', 0, 4, 0, 3, 7, 'drewno'); k = kamera((1.5, -34, 15), (0, 4, 11.2), 50)
     render('d_widok', 1179, 1680, 90); w, h = p['w'], p['wys']; o = []
     for X, Y in ((56, 724), (326, 724), (326, 994), (56, 994)): q = world_to_camera_view(bpy.context.scene, k, p.matrix_world @ Vector((X / 740 * w - w / 2, h / 2 - Y / 1050 * h, .063))); o.append([round(q.x, 4), round(1 - q.y, 4)])
     zapisz('widok', o)
 @scena
-def d_krok2():
-    s, g = studio(okn=True, cel=(1, 1, 0)); tlo(g, 80, 12); pap = mat('#faf8f3', .8); pudlo(24, 32, .12, pap, 2, 1, 0, .02, 9); pudlo(19, 25, .1, mat('#e3ddcf', .8), -4, -2, .12, .02, -7)
-    t = telefon('dodaj.spokoj.0.png', 'ios', 'tytan'); poloz(t, .4, .2, .23, 11); kamera((0, -9, 52), (0, .2, 0), 82); render('d_krok2', 1500, 1500)
+def d_krok1():
+    s, g = studio(cel=(0, 2, 6), slonko=2.5); cieplo(); tlo(g, 26, 12); plakat('plakat.spokoj.png', -3.5, 7, 0, 8, 7, 'drewno', 18.4)
+    t = telefon('aparat.png', 'ios', 'tytan'); postaw(t, 5.3, -3.4, 1.2, 8, -8); pudlo(9, 8, 1.2, gips(), 5.5, -2.6, 0, .14, -8); pudlo(3.6, 2.4, 9, gips(), 6.0, -.2, 1.2, .14, -8)
+    kamera((1.6, -62, 17), (-.55, 2, 10.0), 99); render('d_krok1', 1500, 1700)
 @scena
-def d_krok3():
-    s, g = studio(cel=(1, 1, 3)); tlo(g, 60, 12); b = szum(mat('#f1ece2', .85), 2.2, .12, .05); pudlo(11, 19, 1.6, b, 6, 2.4, 0, .14, -8)
-    t = telefon('ob.spokoj.4.png', 'and', 'grafit'); poloz(t, -5, -1.7, 0, 10); u = telefon('ios.spokoj.4.png', 'ios', 'tytan'); poloz(u, 6, 2.4, 1.6, -8); kamera((1, -34, 47), (.3, .3, 0), 72); render('d_krok3', 1500, 1500)
+def d_krok2(mob=False):
+    """Ta sama strona na iPhonie i na Androidzie: każdy widzi przycisk swojego portfela"""
+    s, g = studio(cel=(1, 1, 0), slonko=2.5, kier=Z_GORY); cieplo(); blat(g); pudlo(24, 24, .5, gips('#f6f2ea'), 2, -8.4, 0, .1, 5); q = 3 if mob else 5
+    a = telefon_('dodaj.spokoj.0', 'ios', 'tytan'); poloz(a, -3.95, -1.0, .5, q); b = telefon_('dodaj.spokoj.0.and', 'and', 'grafit'); poloz(b, 4.05, -2.1, .5, q)
+    if mob: kamera((.6, -14, 56), (.05, 0, 0), 124); render('d_krok2_m', 1300, 1140)
+    else: kamera((.6, -14, 56), (.05, 0, 0), 119); render('d_krok2', 2130, 1700)
+@scena
+def d_krok2_m(): d_krok2(True)
+@scena
+def d_krok3(mob=False):
+    """Telefon klienta z kodem i telefon pracownika z przyciskiem. Leżący kamień to pieczątka, która zaraz trafi na kartę"""
+    s, g = studio(cel=(1, 1, 3), slonko=2.5, kier=Z_GORY); cieplo(); blat(g)
+    if mob:
+        pudlo(9.4, 16, 1.3, gips(), 4.6, -7.4, 0, .14, -3); u = telefon_('ios.spokoj.4', 'ios', 'tytan'); poloz(u, -2.8, .55, 0, 3); t = telefon_('ob.spokoj.4.krok', 'and', 'grafit'); poloz(t, 2.65, -6.6, 1.3, -3); otoczaki(((4.0, 4.6, 0, 1.5, 1.2, .75),), 1)
+        kamera((.3, -14, 58), (0, .1, 0), 117); render('d_krok3_m', 1300, 1700); return
+    pudlo(11, 24, 1.4, gips(), -5.9, -1.5, 0, .14, 5); u = telefon_('ios.spokoj.4', 'ios', 'tytan'); poloz(u, -5.0, -1.5, 1.4, 5); t = telefon_('ob.spokoj.4.krok', 'and', 'grafit'); poloz(t, 4.3, -2.0, 0, -5); otoczaki(((10.4, .9, 0, 1.6, 1.3, .8),), 1)
+    kamera((.8, -16, 58), (.9, .1, 0), 96); render('d_krok3', 2200, 1400)
+@scena
+def d_krok3_m(): d_krok3(True)
+OD_GORY = dict(okno_=(-10, 11, 17), jasno=.75)  # odbicie okna od strony słońca, jaśniejszy środek
+def lila(cel=(0, 0, 0)):
+    s, g = studio('#dccdf0', cel=cel, swiatlo=.78, slonko=2.7, kier=Z_GORY); blat(g); return s
 @scena
 def d_kulka():
-    s, g = studio('#dccdf0', cel=(0, 0, 0), swiatlo=.7); tlo(g, 90, 12); a = telefon('ios.kulka.7.png', 'ios', 'jasny'); poloz(a, -4.2, .6, 0, 17); b = telefon('and.kulka.7.png', 'and', 'grafit'); poloz(b, 5.4, -1.2, 0, 17)
-    kamera((3, -22, 58), (.4, -.3, 0), 74); render('d_kulka', 2000, 1500)
+    lila(); kartka('plakat.kulka.png', -7.9, -.1, 0, 5, 12.6); a = telefon_('ios.kulka.7', 'ios', 'jasny'); poloz(a, 1.1, -2.5, 0, 7); b = telefon_('and.kulka.7', 'and', 'grafit'); poloz(b, 9.0, -1.9, 0, 7)
+    perly([(-1.7, 5.3, 0, .82), (-.1, 5.9, 0, .72), (1.5, 6.35, 0, .74), (3.5, 6.35, 0, .72), (5.0, 6.1, 0, .78), (-2.6, -5.9, 0, .8), (-2.9, -4.2, 0, .7)], **OD_GORY)
+    kamera((.3, -12, 58), (.15, .1, 0), 82); render('d_kulka', 2600, 1430)
 @scena
-def d_rolek():
-    s = czysc(); swiat('#dfe4ee', 1.0); g = szum(mat('#535869', .75), 1.6, .12, .05); tlo(g, 24, 12); slonce((.62, .55, -.62), 5, 1.6); okno((.62, .55, -.62), (0, 2, 8), 90, 46, 40, 3, 2, 3)
-    b = szum(mat('#6a7084', .75), 2.2, .12, .05); pudlo(11, 5, 11, b, 3.6, 12, 0, .14); pudlo(15, 10, 2.2, b, 4, 4.6, 0, .14); a = telefon('ios.rolek.5.noc.png', 'ios', 'grafit'); postaw(a, 3.2, 4.2, 2.2, 13, -6); plakat('plakat.rolek.png', -9.4, 9, 0, 12, 7, 'kamien', 21, '#6a7084')
-    kamera((0, -60, 17), (-2.6, 4, 10.6), 74); render('d_rolek', 1500, 1700)
+def d_kulka_m():
+    """Siedem kulek na karcie i siedem przed plakatem"""
+    lila((-4, -3.5, 0)); kartka('plakat.kulka.png', -3.35, 3.1, 0, 3, 8.8); a = telefon_('ios.kulka.7', 'ios', 'jasny'); poloz(a, 3.2, -2.9, 0, 3)
+    perly([(-5.5, -3.2, 0, .86), (-3.75, -3.5, 0, .8), (-2.0, -3.1, 0, .88), (-4.7, -4.9, 0, .92), (-2.85, -5.1, 0, .84), (-5.6, -6.6, 0, .82), (-3.8, -6.7, 0, .88)], **OD_GORY)
+    kamera((.2, -12, 58), (0, 0, 0), 129); render('d_kulka_m', 1300, 1600)
+@scena
+def d_rolek(mob=False):
+    s = czysc(); swiat('#dfe4ee', 1.0); g = szum(mat('#535869', .75), 1.6, .12, .05); tlo(g, 24, 12); slonce((.62, .55, -.62), 5, 1.6); okno((.62, .55, -.62), (-1, 3, 9) if mob else (-1, 4, 10), 90, 44, 36, 1, 1, 3); b = szum(mat('#6a7084', .75), 2.2, .12, .05)
+    if mob:
+        pudlo(6.9, 5, 6.3, b, -3.3, 2.6, 0, .14); plakat('plakat.rolek.png', -3.3, 2.9, 6.3, 5, 7, 'kamien', 8.9, '#6a7084', .45)
+        pudlo(8.4, 8, .9, b, 3.5, -1.4, 0, .14); a = telefon_('ios.rolek.5.noc', 'ios', 'grafit'); postaw(a, 3.2, -1.2, .9, 10, -4); pudlo(3.4, 2, 9, b, 3.5, 2.6, .9, .14)
+        for n, (x, z) in enumerate(((-5.2, 0), (-3.35, 0), (-1.5, 0), (-4.28, 1.59), (-2.43, 1.59))): maki_(x, -2.6 + .1 * (n % 2), z, n, (8, -6, 4, 12, -9)[n], .52, True)
+        kamera((-.5, -62, 14), (0, 0, 7.95), 133); render('d_rolek_m', 1300, 1600); return
+    pudlo(10.6, 10, 1.4, b, 5.4, -5.6, 0, .14); a = telefon_('ios.rolek.5.noc', 'ios', 'grafit'); postaw(a, 4.7, -5.4, 1.4, 10, -5); pudlo(4, 2, 10, b, 5.2, -1.6, 1.4, .14); plakat('plakat.rolek.png', -4.2, 6.6, 0, 9, 7, 'kamien', 17.6, '#6a7084')
+    for n, (x, y, z, o) in enumerate(((-5.4, -6.4, 0, 8), (-3.1, -6.2, 0, -6), (-4.3, -6.3, 1.95, 14), (.9, -7.6, 1.4, 5), (7.5, -8.6, 1.4, -10))): maki_(x, y, z, n, o, .64, True)
+    kamera((0, -62, 16), (-.35, 0, 9.0), 96); render('d_rolek', 1700, 1900)
+@scena
+def d_rolek_m(): d_rolek(True)
 @scena
 def d_spokoj():
-    s, g = studio('#c9d5c7', cel=(0, 0, 3), swiatlo=.7); tlo(g, 60, 12); ka = szum(mat('#6d7f73', .6), 5, .2, .03, ('#5d7066', '#82958a'))
-    pudlo(12, 21, 2, szum(mat('#dfe6dc', .85), 2.2, .12, .05), -1.4, 1.5, 0, .14, 12); a = telefon('and.spokoj.4.png', 'and', 'jasny'); poloz(a, -1.4, 1.6, 2, 12); z = 0
-    for k, (rx, ry, rz) in enumerate(((3.3, 2.7, 1.45), (2.4, 2.0, 1.2), (1.6, 1.35, .95))): z = kamien(9.4 + (.15, -.1, .1)[k], 3 + (.0, .1, -.1)[k], z - (.12 if k else 0), rx, ry, rz, k + 2, ka)['gora']
-    kamera((3, -40, 41), (2.4, 1.6, 0), 66); render('d_spokoj', 1700, 1700)
+    s, g = studio('#c9d5c7', cel=(0, 0, 3), swiatlo=.8, slonko=2.7, kier=Z_GORY); blat(g); pudlo(8.8, 24, 1.2, szum(mat('#dfe6dc', .85), 2.2, .12, .05), -1.5, -1.5, 0, .14, 8); a = telefon_('and.spokoj.4', 'and', 'jasny'); poloz(a, -1.1, -2.0, 1.2, 8)
+    otoczaki(((4.0, 4.7, 0, 1.45, 1.2, .8), (4.8, 1.6, 0, 1.6, 1.3, .85), (4.5, -1.7, 0, 1.3, 1.1, .75), (5.25, -4.7, 0, 1.5, 1.25, .8)))
+    kamera((1.0, -18, 54), (.35, -.1, 1), 139); render('d_spokoj', 1500, 1700)
 @scena
-def d_komplet():
-    s, g = studio(cel=(0, 0, 2)); tlo(g, 80, 12); pudlo(24, 32, .12, mat('#faf8f3', .8), 3, 3, 0, .02, -14); t = telefon('ios.spokoj.6.png', 'ios', 'tytan'); poloz(t, 0, 0, .12, -24)
-    kamera((-12, -30, 34), (.6, .3, 0), 78, (0, 2.4, 1), 4); render('d_komplet', 2000, 1400)
+def d_komplet(mob=False):
+    """Ta sama karta przed szóstą pieczątką i po niej"""
+    s, g = studio(cel=(0, 0, 2), slonko=2.5, kier=Z_GORY); cieplo(); blat(g); pudlo(*((9.4, 16) if mob else (12, 26)), 1.4, gips(), 4.9, -7.4 if mob else -2, 0, .14, 3 if mob else 8)
+    if mob: a = telefon_('ios.spokoj.5', 'ios', 'grafit'); poloz(a, -2.75, .55, 0, 3); b = telefon_('ios.spokoj.6', 'ios', 'tytan'); poloz(b, 2.85, -6.3, 1.4, 3); kamera((-.3, -14, 58), (-.05, .1, 0), 117); render('d_komplet_m', 1300, 1700); return
+    a = telefon_('ios.spokoj.5', 'ios', 'grafit'); poloz(a, -4.6, -2.6, 0, 8); b = telefon_('ios.spokoj.6', 'ios', 'tytan'); poloz(b, 4.7, -1.4, 1.4, 8)
+    kamera((-1, -18, 55), (.2, .3, 0), 96); render('d_komplet', 2000, 1400)
+@scena
+def d_komplet_m(): d_komplet(True)
+@scena
+def d_zestaw(mob=False):
+    """Wszystko, co dostaje firma: plakat, karta klienta i telefon pracownika"""
+    s, g = studio(cel=(1, 5, 8), slonko=2.5); cieplo(); tlo(g, 24, 10); b = gips(); q = 1 if mob else 0
+    plakat('plakat.kulka.png', -7.0 + 1.1 * q, 7.5, 0, 6, 7, 'drewno', 18.5 - 1.3 * q)
+    pudlo(10 - 1.6 * q, 9, 1.3, b, 3.3 + .3 * q, -.4, 0, .14, 3); a = telefon_('ios.kulka.7', 'ios', 'tytan'); postaw(a, 3.0 + .4 * q, .6, 1.3, 9, 5); pudlo(4, 2.4, 10, b, 3.2 + .4 * q, 4.4, 1.3, .14, 3)
+    pudlo(9.6 - 1.4 * q, 8, 3.4, b, 12.2 - 1.2 * q, 3.6, 0, .14, -5); t = telefon_('ob.kulka.7.krok', 'and', 'grafit'); postaw(t, 11.7 - 1.0 * q, 4.2, 3.4, 9, -7); pudlo(4, 2.4, 10, b, 12.0 - 1.0 * q, 7.9, 3.4, .14, -5)
+    if mob: perly([(-5.6, .4, 0, .9), (-3.8, -.6, 0, .82), (-2.2, .2, 0, .88), (9.0, -2.4, 0, .9), (10.6, -1.5, 0, .8), (12.1, -2.6, 0, .88), (13.6, -1.7, 0, .84)]); kamera((0, -66, 18), (1.45, 3, 9.1), 91); render('d_zestaw_m', 1300, 1040); return
+    perly([(-5.2, -.6, 0, .92), (-3.4, -1.6, 0, .84), (9.7, -2.5, 0, .9), (11.3, -1.6, 0, .8), (12.8, -2.7, 0, .88), (14.5, -1.8, 0, .84), (16.0, -2.8, 0, .9)])
+    kamera((0, -66, 18), (1.5, 3, 9.5), 74.5); render('d_zestaw', 2200, 1500)
+@scena
+def d_zestaw_m(): d_zestaw(True)
+@scena
+def d_telefon():
+    """Telefon na wprost, bez tła: ekran podmienia strona"""
+    czysc(); swiat('#ffffff', .7); lampa(-30, -40, 30, (0, 0, 0), 7000, 30, rozm2=40); lampa(34, -20, 10, (0, 0, 0), 5000, 14, rozm2=40); t = telefon_('ios.spokoj.4', 'ios', 'tytan'); t.matrix_world = Matrix.Rotation(R(90), 4, 'X'); kamera((0, -200, 0), (0, 0, 0), 410); render('d_telefon', 900, 1860, 110, True); zapisz('telefon', rogi(t))
 
 # ---------------------------------------------------------------- E
 def czyste(alfa=True):

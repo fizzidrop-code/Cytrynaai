@@ -144,7 +144,11 @@ def tlo(m, y_sciana=30, r=14, szer=400, przod=-120, wys=160):
     for i in range(len(prof) - 1): bm.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
     return siatka('tło', bm, m, True, 60)
 
-def plakat(plik, x, y, z=0, obrot=0, odchyl=6, podstawa='drewno', wys=21, kolor=None):
+def blat(m, szer=600):
+    """Płaska powierzchnia do ujęć z góry: nic nie zasłania słońca"""
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=szer / 2); return siatka('blat', bm, m, False)
+
+def plakat(plik, x, y, z=0, obrot=0, odchyl=6, podstawa='drewno', wys=21, kolor=None, st=1):
     w = wys * 740 / 1050; g = bpy.data.objects.new('plakat', None); bpy.context.collection.objects.link(g)
     pap = mat('#f6f4ef', .7); k = bryla('karton', w, wys, .06, [(0, -.06), (0, .06)], pap); f = plaski('druk', w, wys, .06, .063, obraz(plik, polysk=False, papier=True)); cz = [k, f]
     if podstawa == 'akryl':
@@ -155,10 +159,10 @@ def plakat(plik, x, y, z=0, obrot=0, odchyl=6, podstawa='drewno', wys=21, kolor=
     if podstawa == 'akryl':
         b = pudlo(w + 3, 7, .7, szk, 0, 0, 0, .1)
     else:
-        b = pudlo(w * .62 if podstawa not in ('kamien', 'metal') else w * .8, 4.6, 2.3, drewno(*(kolor or ('#a9835a', '#c9a87c'))) if podstawa == 'drewno' else mat(kolor or '#8d9299', .3, 1) if podstawa == 'metal' else szum(mat(kolor or '#e9e4da', .8), 3, .25), 0, 0, 0, .14)
+        b = pudlo(w * .62 if podstawa not in ('kamien', 'metal') else w * .8, 4.6 * st, 2.3 * st, drewno(*(kolor or ('#a9835a', '#c9a87c'))) if podstawa == 'drewno' else mat(kolor or '#8d9299', .3, 1) if podstawa == 'metal' else szum(mat(kolor or '#e9e4da', .8), 3, .25), 0, 0, 0, .14)
     b.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(R(obrot), 4, 'Z') @ Matrix.Translation((0, 0, b.location.z))
     g['w'], g['wys'] = w, wys
-    g.matrix_world = Matrix.Translation((x, y, z + (.75 if podstawa == 'akryl' else 1.5))) @ Matrix.Rotation(R(obrot), 4, 'Z') @ Matrix.Rotation(R(90 - odchyl), 4, 'X') @ Matrix.Translation((0, wys / 2, 0))
+    g.matrix_world = Matrix.Translation((x, y, z + (.75 if podstawa == 'akryl' else 1.5 * st))) @ Matrix.Rotation(R(obrot), 4, 'Z') @ Matrix.Rotation(R(90 - odchyl), 4, 'X') @ Matrix.Translation((0, wys / 2, 0))
     return g
 
 def lampa(x, y, z, cel, moc, rozm, kolor='#ffffff', rozm2=None, widoczna=True):
@@ -229,20 +233,100 @@ def herbata(x, y, z=0, s=1.0):
     for o in cz: o.parent = g_
     g_.location = (x, y, z); g_.scale = (s, s, s); return g_
 
+def losos_mat():
+    m = mat('#ee7a52', .3, 0, Subsurface_Weight=.35, Subsurface_Scale=.2); t = m.node_tree; b = t.nodes['Principled BSDF']; co = t.nodes.new('ShaderNodeTexCoord'); w = t.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 1.15; w.inputs['Distortion'].default_value = 2.2; w.inputs['Detail'].default_value = 2; w.inputs['Detail Scale'].default_value = .8
+    r = t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .5; r.color_ramp.elements[1].position = .97; r.color_ramp.elements[0].color = srgb('#ea6d45'); r.color_ramp.elements[1].color = srgb('#fbd0b6'); t.links.new(co.outputs['Object'], w.inputs['Vector']); t.links.new(w.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], b.inputs['Base Color']); return m
 def rolka(x, y, z=0, ziarno=0, obrot=0, lezy=False):
-    rnd = random.Random(ziarno); g = bpy.data.objects.new('maki', None); bpy.context.collection.objects.link(g); rn = 1.75; H = 2.3
-    nori = szum(mat('#10140f', .55), 14, .8, .05); cz = [walec(rn, H, nori, faza=.1)]
-    ryz = mat('#f4efe4', .42, 0, Subsurface_Weight=.2); cz.append(walec(rn - .09, .1, ryz, z=H - .03, faza=0))
-    ga = bmesh.new(); bmesh.ops.create_icosphere(ga, subdivisions=2, radius=1); me = bpy.data.meshes.new('ziarno'); ga.to_mesh(me); ga.free(); me.materials.append(ryz)
+    """Maki: nori, ziarna ryżu ściśnięte w środku, łosoś, awokado i ogórek"""
+    rnd = random.Random(ziarno + 11); g = bpy.data.objects.new('maki', None); bpy.context.collection.objects.link(g); rn = 1.75; H = 2.3
+    nori = szum(mat('#141a13', .5), 9, .55, .05); cz = [walec(rn, H, nori, faza=.07)]
+    ryz = mat('#fbf2e0', .34, 0, Subsurface_Weight=.25, Subsurface_Scale=.1); cz.append(walec(rn - .1, .1, ryz, z=H - .05, faza=0))
+    ga = bmesh.new(); bmesh.ops.create_icosphere(ga, subdivisions=3, radius=1)
+    for v in ga.verts: v.co.y *= 1 - .22 * v.co.x ** 2; v.co.z *= 1 - .22 * v.co.x ** 2
+    me = bpy.data.meshes.new('ziarno'); ga.to_mesh(me); ga.free(); me.materials.append(ryz)
     for p in me.polygons: p.use_smooth = True
-    for k in range(230):
-        a, d = rnd.random() * 6.283, math.sqrt(rnd.uniform(.17, 1)) * (rn - .22); o = bpy.data.objects.new('z', me); bpy.context.collection.objects.link(o); o.location = (d * math.cos(a), d * math.sin(a), H + .05 + rnd.uniform(0, .07)); o.scale = (.27, .1, .095); o.rotation_euler = (rnd.uniform(-.4, .4), rnd.uniform(-.4, .4), rnd.random() * 6.28); cz.append(o)
-    los = szum(mat('#ec6a45', .28, 0, Subsurface_Weight=.3), 3, .15, .03, ('#e55f3a', '#f59a78')); awo = mat('#9dbb62', .35); og = mat('#dfe9b8', .3)
-    for w, d, m, px, py, ob in ((.82, .62, los, -.2, .14, 20), (.5, .62, awo, .42, .1, -8), (.66, .34, og, .05, -.42, 8)): cz.append(pudlo(w, d, .5, m, px, py, H - .22, .09, ob))
+    for k in range(520):
+        a, d = rnd.random() * 6.283, math.sqrt(rnd.uniform(.16, 1)) * (rn - .33); o = bpy.data.objects.new('z', me); bpy.context.collection.objects.link(o); o.location = (d * math.cos(a), d * math.sin(a), H + .015 + rnd.uniform(0, .075)); q = rnd.uniform(.88, 1.1); o.scale = (.225 * q, .098 * q, .094 * q); o.rotation_euler = (rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), rnd.random() * 6.28); cz.append(o)
+    awo = szum(mat('#a8c566', .32, 0, Subsurface_Weight=.25, Subsurface_Scale=.15), 1.4, .1, .02, ('#8fb350', '#cfdc8c')); og = szum(mat('#e6efc4', .25, 0, Subsurface_Weight=.3, Subsurface_Scale=.2), 2.4, .08, .02, ('#d9e7ae', '#f0f5da')); sk = mat('#4f7a35', .35)
+    dr = lambda q: rnd.uniform(-q, q)
+    for w, d, m, px, py, ob in ((1.24, 1.02, losos_mat(), -.42, .26, 12 + dr(8)), (.8, 1.0, awo, .64, .32, -6 + dr(8)), (1.24, .52, og, .12, -.58, 4 + dr(6)), (1.2, .12, sk, .14, -.88, 4)): cz.append(pudlo(w, d, .5, m, px + dr(.04), py + dr(.04), H - .24 + dr(.03), .05 if m is sk else .2, ob))
     for o in cz: o.parent = g
     g.location = (x, y, z); g.rotation_euler = (0, 0, R(obrot))
-    if lezy: g.matrix_world = Matrix.Translation((x, y, z + rn)) @ Matrix.Rotation(R(obrot), 4, 'Z') @ Matrix.Rotation(R(90), 4, 'X') @ Matrix.Translation((0, 0, -H / 2))
+    if lezy: g.matrix_world = Matrix.Translation((x, y, z + rn)) @ Matrix.Rotation(R(obrot), 4, 'Z') @ Matrix.Rotation(R(90), 4, 'X') @ Matrix.Rotation(R(ziarno * 47), 4, 'Z') @ Matrix.Translation((0, 0, -H / 2))
     return g
+
+def tylko_dla(swiatlo, obiekty, nazwa):
+    """Światło widoczne tylko dla wybranych przedmiotów: miękki odblask bez mycia ekranów telefonów"""
+    k = bpy.data.collections.new(nazwa); bpy.context.scene.collection.children.link(k)
+    for o in obiekty: k.objects.link(o)
+    swiatlo.light_linking.receiver_collection = k
+KIER = [(.62, .55, -.62)]  # kierunek słońca w bieżącej scenie
+def perla_mat(jasno=0):
+    """Ugotowana tapioka: ciemny środek, poświata po stronie przeciwnej do słońca, mokry połysk"""
+    m = mat('#8a4bd8', .1, 0, Transmission_Weight=.6, IOR=1.34, Specular_IOR_Level=.4, Coat_Weight=.6, Coat_Roughness=.03, Subsurface_Weight=.35, Subsurface_Scale=.45)
+    t = m.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Subsurface Radius'].default_value = (.9, .32, 1.0); g = t.nodes.new('ShaderNodeNewGeometry'); d = t.nodes.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; d.inputs[1].default_value = Vector(KIER[0]).normalized(); t.links.new(g.outputs['Normal'], d.inputs[0])
+    n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .7; n.inputs['Detail'].default_value = 2; co = t.nodes.new('ShaderNodeTexCoord'); t.links.new(co.outputs['Object'], n.inputs['Vector']); oi = t.nodes.new('ShaderNodeObjectInfo')
+    a = t.nodes.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = .35; t.links.new(n.outputs[0], a.inputs[0]); t.links.new(d.outputs['Value'], a.inputs[2]); a2 = t.nodes.new('ShaderNodeMath'); a2.operation = 'MULTIPLY_ADD'; a2.inputs[1].default_value = .22; t.links.new(oi.outputs['Random'], a2.inputs[0]); t.links.new(a.outputs[0], a2.inputs[2])
+    mr = t.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -.75 - jasno; mr.inputs['From Max'].default_value = 1.25 - jasno * .4; t.links.new(a2.outputs[0], mr.inputs['Value'])
+    r = t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = srgb('#6a32b6'); r.color_ramp.elements[1].color = srgb('#c69af6'); e = r.color_ramp.elements.new(.45); e.color = srgb('#773cc2'); e = r.color_ramp.elements.new(.72); e.color = srgb('#9a5fe2'); t.links.new(mr.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], b.inputs['Base Color'])
+    p = t.nodes.new('ShaderNodeMapRange'); p.interpolation_type = 'SMOOTHSTEP'; p.inputs['From Min'].default_value = .55; p.inputs['From Max'].default_value = 1.05; p.inputs['To Max'].default_value = .3; t.links.new(mr.outputs[0], p.inputs['Value']); t.links.new(p.outputs[0], b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value = srgb('#a66cf0'); return m
+def perly(punkty, ziarno=1, okno_=(-11, -15, 15), moc=420, jasno=0):
+    """punkty: (x, y, z podłoża, promień). Każda kulka trochę inna i lekko osiadła na podłożu"""
+    m = perla_mat(jasno); cz = []
+    for k, (x, y, z, r) in enumerate(punkty):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=6, radius=1); off = Vector((ziarno * 3.1 + k * 5.7, k * 1.3, 2)); q = 1 + .03 * math.sin(k * 2.3)
+        for v in bm.verts:
+            n = v.co.normalized(); d = 1 + .045 * noise.noise(n * .8 + off); zz = n.z * d * .94
+            if zz < -.82: zz = -.82 - (-.82 - zz) * .2
+            v.co = Vector((n.x * d * q, n.y * d / q, zz)) * r
+        lo = min(v.co.z for v in bm.verts); o = siatka('perła', bm, m, True, 180); o.location = (x, y, z - lo); cz.append(o)
+    s_ = sum((o.location for o in cz), Vector()) / len(cz)
+    # odbicie okna z dwiema szybami, widoczne tylko na kulkach
+    pr = Vector(okno_).cross(Vector((0, 0, 1))).normalized()
+    for k in (-1, 1): l = lampa(*(s_ + Vector(okno_) + pr * 3.9 * k), s_ + pr * 3.9 * k, moc, 7, '#ffffff', 11); l.data.shape = 'RECTANGLE'; tylko_dla(l, cz, 'perły')
+    return cz
+def kamien_mat(a='#56695e', b_='#7a8d81', zylka=None):
+    """Gładki otoczak: spokojne przejście tonów, drobne ziarno, czasem jasna żyłka"""
+    m = mat(a, .46, 0, Specular_IOR_Level=.42); t = m.node_tree; b = t.nodes['Principled BSDF']; co = t.nodes.new('ShaderNodeTexCoord')
+    def szm(sk, det, zn=0):
+        n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sk; n.inputs['Detail'].default_value = det; n.inputs['Distortion'].default_value = zn; t.links.new(co.outputs['Object'], n.inputs['Vector']); return n
+    def mix(f, c1, c2):
+        x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; i = [q for q in x.inputs if q.type == 'RGBA']; t.links.new(f, x.inputs[0])
+        for g_, c in zip(i, (c1, c2)):
+            if isinstance(c, str): g_.default_value = srgb(c)
+            else: t.links.new(c, g_)
+        return [q for q in x.outputs if q.type == 'RGBA'][0]
+    def prog(w, lo, hi):
+        r = t.nodes.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; r.inputs['From Min'].default_value = lo; r.inputs['From Max'].default_value = hi; t.links.new(w, r.inputs['Value']); return r.outputs[0]
+    kol = mix(prog(szm(.42, 3, .6).outputs[0], .3, .7), a, b_)
+    ja = prog(szm(15, 3).outputs[0], .62, .74); cm = prog(szm(11, 4).outputs[0], .6, .76)
+    def razy(w, k): x = t.nodes.new('ShaderNodeMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = k; t.links.new(w, x.inputs[0]); return x.outputs[0]
+    kol = mix(razy(ja, .3), kol, '#b4c1b6'); kol = mix(razy(cm, .34), kol, '#33443b')
+    if zylka:
+        # płaszczyzna z lekkim falowaniem: cienka jasna linia dookoła kamienia
+        v = t.nodes.new('ShaderNodeVectorMath'); v.operation = 'DOT_PRODUCT'; v.inputs[1].default_value = zylka[:3]; t.links.new(co.outputs['Object'], v.inputs[0]); w = t.nodes.new('ShaderNodeMath'); w.operation = 'MULTIPLY_ADD'; w.inputs[1].default_value = .55; t.links.new(szm(.8, 3).outputs[0], w.inputs[0]); t.links.new(v.outputs['Value'], w.inputs[2])
+        d = t.nodes.new('ShaderNodeMath'); d.operation = 'SUBTRACT'; d.inputs[1].default_value = zylka[3]; t.links.new(w.outputs[0], d.inputs[0]); ab = t.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; t.links.new(d.outputs[0], ab.inputs[0]); kol = mix(razy(prog(ab.outputs[0], zylka[4], zylka[4] * .35), .8), kol, '#dfe5dc')
+    t.links.new(kol, b.inputs['Base Color']); bu = t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .1; bu.inputs['Distance'].default_value = .012; t.links.new(szm(20, 5).outputs[0], bu.inputs['Height']); t.links.new(bu.outputs[0], b.inputs['Normal'])
+    rr = t.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = .36; rr.inputs['To Max'].default_value = .58; t.links.new(szm(1.3, 4).outputs[0], rr.inputs['Value']); t.links.new(rr.outputs[0], b.inputs['Roughness']); return m
+TONY = (('#4f6257', '#6f8377'), ('#5e7266', '#84968a'), ('#55695d', '#76897d'), ('#687b70', '#8d9d92'), ('#4b5d53', '#6a7d72'), ('#617569', '#7f9286'))
+ZYLKI = (None, (.25, .1, 1, .42, .035), None, (.5, -.2, .9, .3, .03), None, None)
+def otoczak(x, y, z, rx, ry, rz, k=0, obrot=0):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=6, radius=1); off = Vector((k * 4.3, k * 1.7, 5)); a = k * 1.9
+    for v in bm.verts:
+        n = v.co.normalized(); th = math.atan2(n.y, n.x); ob = 1 + .05 * math.cos(th - a) + .045 * math.cos(2 * (th - a * .6)) + .018 * math.cos(3 * (th + a)); ro = math.hypot(n.x, n.y); e = 2.35; s_ = (ro ** e + abs(n.z) ** e) ** (-1 / e)
+        d = s_ * (1 + .035 * noise.noise(n * .8 + off)); v.co = Vector((n.x * d * ob * rx, n.y * d * ob * ry, n.z * d * rz * (1 + .05 * n.x * math.cos(a))))
+    lo = min(v.co.z for v in bm.verts); o = siatka('kamień', bm, kamien_mat(*TONY[k % 6], ZYLKI[k % 6]), True, 180); o.rotation_euler.z = R(obrot); o.location = (x, y, z - lo); o['gora'] = z - lo + max(v.co.z for v in o.data.vertices); return o
+def odblask_(cz, przes, moc, w=10, h=14):
+    s_ = sum((o.location for o in cz), Vector()) / len(cz); tylko_dla(lampa(s_.x + przes[0], s_.y + przes[1], s_.z + przes[2], s_, moc, w, '#fffaf2', h), cz, 'kamienie')
+def stos(x, y, z, warstwy, ziarno=0):
+    """Kamienie jeden na drugim, od największego"""
+    cz = []
+    for k, (rx, ry, rz) in enumerate(warstwy):
+        o = otoczak(x + (0, .1, -.08, .07, -.04, .03)[k], y, z - (.07 * rz if k else 0), rx, ry, rz, k + ziarno, (4, -9, 14, -6, 10, -4)[k]); z = o['gora']; cz.append(o)
+    odblask_(cz, (-12, -14, 16), 500); return cz
+def otoczaki(punkty, ziarno=0):
+    """Kamienie obok siebie. punkty: (x, y, z, rx, ry, rz)"""
+    cz = [otoczak(x, y, z, rx, ry, rz, k + ziarno, (12, -24, 34, -10, 20, -30)[k % 6]) for k, (x, y, z, rx, ry, rz) in enumerate(punkty)]; odblask_(cz, (-10, 6, 18), 500); return cz
 
 def paleczki(x, y, z, obrot, m):
     for d, o in ((0, 0), (1.0, 3)):
