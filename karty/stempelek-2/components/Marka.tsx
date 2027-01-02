@@ -1,0 +1,2 @@
+/** Nazwa ze znakiem: karta, na której brakuje ostatniej pieczątki */
+export const Marka = ({ href = '/' }: { href?: string }) => <a className="marka" href={href}><svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="4.5" fill="currentColor" /><circle cx="8" cy="10.500" r="2.500" fill="#FBFAF6" /><circle cx="15" cy="10.500" r="2.500" fill="#FBFAF6" /><circle className="marka-p" cx="22" cy="10.500" r="2.500" /></svg>Stempelek</a>;
