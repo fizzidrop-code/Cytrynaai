@@ -1,19 +1,17 @@
 /* Wersja 5 po poprawkach. Ładuje się po /koncepcje/5/styl.css i zmienia tylko to, co poniżej. */
-.obok{display:flex;align-items:center;gap:16px 36px}.obok .wybor{flex:none}
-.karty2{position:relative;height:74%;aspect-ratio:900/1147}.zestaw .karty2 .karta{width:100%;height:100%;transition:opacity .3s}.karty2 .pelna{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-.komplet .karty2 .pelna{opacity:1;visibility:visible;transition:opacity .3s}.komplet .karty2 .karta:not(.pelna){visibility:hidden;transition:visibility 0s .3s}
-.zestaw .plakat{height:86%}.spokoj .foto img{object-position:20% 40%}.ko .opis .umowa{font-weight:500}
+.zestaw .plakat{height:86%}.zestaw .karta{height:74%}.spokoj .foto img{object-position:20% 40%}.ko .opis .umowa{font-weight:500}
 .jak li{padding:16px 0}.jak li img{height:clamp(190px,16.5vw,310px);object-position:50% 46%}.jak li:nth-child(1) img{object-position:50% 72%}.jak li:nth-child(3) img{object-position:50% 52%}.jak li:nth-child(4) img{object-position:50% 34%}
 .ekran [role=tabpanel]>p{color:var(--cichy);padding-bottom:20px}
 .pytania{padding:var(--odstep) var(--brzeg) 0;display:grid;grid-template-columns:5fr 7fr;gap:28px 48px;align-items:start}.pytania details{border-top:1px solid var(--linia)}.pytania details:last-child{border-bottom:1px solid var(--linia)}
 .pytania summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:64px;padding:14px 0;font-size:20px;line-height:1.3;letter-spacing:-.015em;cursor:pointer}.pytania summary::-webkit-details-marker{display:none}.pytania summary:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgb(36 35 31/.32)}
 .pytania summary::after{content:"";flex:none;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) 50%/16px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 50%/1.5px 16px no-repeat}.pytania [open] summary::after{background-size:16px 1.5px,0 0}.pytania details p{color:var(--cichy);max-width:36em;padding:0 36px 22px 0}
 @media(min-width:820px){.ekran .panel{box-shadow:0 0 0 1px rgb(36 35 31/.1),0 20px 56px rgb(36 35 31/.2)}}
-@media(max-width:1099px) and (min-width:820px){.obok{flex-direction:column;align-items:flex-start}}
-@media(max-width:819px){:root{--odstep:56px}.start .akcje{gap:4px}.trzy{margin-top:22px;height:88vw}
-.obok{flex-direction:column;align-items:stretch;align-self:stretch;gap:20px}.obok .wybor button{flex:1}
-.ko,.rolek{margin-bottom:40px}.foto{height:42vw}.zestaw{height:auto;padding:6vw 4vw;gap:4vw}.zestaw .plakat{width:45%;height:auto}.karty2{width:51%;height:auto}.zestaw .karty2 .karta{height:auto}.ko .opis{padding-top:14px}
+@media(max-width:819px){:root{--odstep:56px}.start .akcje{gap:4px}
+/* Telefony przesuwa się palcem. --d (0 na środku, 1 z boku) ustawia skrypt.js */
+.trzy{align-self:stretch;justify-content:flex-start;gap:5vw;margin:-38px calc(var(--brzeg)*-1) 0;padding:60px calc((100vw - var(--tel))/2) 0;height:calc(var(--tel)*1.74 + 60px);pointer-events:none;max-height:none;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;--tel:min(56vw,300px)}.trzy::-webkit-scrollbar{display:none}
+.trzy .tel{pointer-events:auto;width:var(--tel);max-width:none;scroll-snap-align:center;transform:translateY(calc(var(--d,1)*var(--tel)*.2))}.trzy .b{--d:0}.trzy .a,.trzy .c{margin-top:0}.trzy:focus-visible{outline-offset:-4px}
+
+.ko,.rolek{margin-bottom:40px}.foto{height:42vw}.zestaw{height:auto;padding:6vw 4vw;gap:4vw}.zestaw .plakat{width:45%;height:auto}.zestaw .karta{width:51%;height:auto}.ko .opis{padding-top:14px}
 .jak li{grid-template-columns:minmax(0,1fr) 39vw;grid-template-rows:auto 1fr;gap:8px 18px;padding:20px 0}.jak h3{font-size:31px;align-self:end}.jak p{font-size:17px;line-height:1.5;align-self:start}.jak li img{grid-column:2;grid-row:1/3;width:39vw;height:50vw;margin:0}.jak li:nth-child(1) img{object-position:12% 50%}.jak li:nth-child(2) img{object-position:50% 50%}.jak li:nth-child(3) img{object-position:52% 50%}.jak li:nth-child(4) img{object-position:36% 50%}
 .ekran{padding:0 var(--brzeg);margin:0;overflow:visible}.ekran [role=tabpanel]>p{min-height:4.7em;padding-bottom:16px}.ekran .panel{width:min(100%,340px);margin:0 auto;border-radius:28px;box-shadow:0 0 0 7px #17160f,0 24px 50px rgb(36 35 31/.3)}.wlasciciel dl{padding-top:44px}.wlasciciel dl div{padding:14px 0 16px}
 .pytania{grid-template-columns:1fr}.pytania summary{font-size:19px}}
-@media(max-width:359px){.trzy{height:96vw}}
