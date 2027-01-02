@@ -1,0 +1,5 @@
+/** Ramka telefonu rysowana w CSS. Zawartość to zawsze prawdziwy ekran aplikacji, nie obrazek */
+export function Telefon({ android, children, podpis, className = '' }: { android?: boolean; children: React.ReactNode; podpis?: string; className?: string }) {
+  return <figure className={`tel ${android ? 'tel-a' : 'tel-i'} ${className}`}><div className="tel-o"><div className="tel-e"><div className="tel-s" aria-hidden="true"><b>12:40</b><i /><svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor"><path d="M0 8h3v4H0zM4.500 5.500h3V12h-3zM9 3h3v9H9zM13.500 0h3v12h-3z" /><rect x="21.500" y=".9" width="19" height="10.200" rx="3" fill="none" stroke="currentColor" /><rect x="23.200" y="2.600" width="13" height="6.800" rx="1.600" /><path d="M42 4.200v3.600c.8-.3 1.300-1 1.300-1.800s-.5-1.500-1.300-1.800z" /></svg></div>{children}</div></div>{podpis && <figcaption>{podpis}</figcaption>}</figure>;
+}
+export const KodQR = ({ svg, opis }: { svg: string; opis?: string }) => <div className="kod" role="img" aria-label={opis ?? 'Przykładowy kod QR'} dangerouslySetInnerHTML={{ __html: svg }} />;
