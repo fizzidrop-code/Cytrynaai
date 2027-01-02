@@ -15,7 +15,9 @@ export default {
   experimental: { serverActions: { bodySizeLimit: '9mb' } },
   rewrites: async () => ({ beforeFiles: [{ source: '/', destination: '/strona.html' },
     // Propozycje nowego wyglądu i strona wyboru. Obecna strona zostaje pod /
-    { source: '/wybor', destination: '/koncepcje/wybor.html' }, ...[1, 2, 3, 4, 5, 6].map(n => ({ source: `/koncepcja-${n}`, destination: `/koncepcje/${n}/index.html` }))], afterFiles: [], fallback: [] }),
+    { source: '/wybor', destination: '/koncepcje/wybor.html' }, ...[1, 2, 3, 4, 5, 6].map(n => ({ source: `/koncepcja-${n}`, destination: `/koncepcje/${n}/index.html` })),
+    // Wersja 5 po poprawkach
+    { source: '/koncepcja-5b', destination: '/koncepcje/5b/index.html' }], afterFiles: [], fallback: [] }),
   headers: async () => [
     { source: '/:sciezka*', headers: naglowki },
     ...['k', 'd', 'panel', 'plakat', 'odzyskaj', 'logowanie', 'obsluga', 'pin'].map(s => ({ source: `/${s}/:reszta*`, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })),

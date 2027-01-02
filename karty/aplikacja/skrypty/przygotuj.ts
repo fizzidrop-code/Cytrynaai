@@ -16,7 +16,7 @@ else {
     ['spokoj', 'Spokój', 'Masaże', 'Darmowy masaż 30 min', 6, 1, '#E3EAE1', '#24382F', '#527562', 'listek', 'marcellus'],
   ] as const) {
     const r = await db.execute({ sql: `INSERT INTO firmy (kod, nazwa, branza, nagroda, prog, limit_dzienny, tlo, tekst, znak, ikona, czcionka, logo, zdjecie, zdjecie_cale, utworzono) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)`,
-      args: [losowyKod(), nazwa, branza, nagroda, prog, limit, tlo, tekst, znak, ikona, czcionka, await obraz(`logo_${id}.png`, 'image/png'), await obraz(`k_${id}.webp`, 'image/webp'), Date.now()] });
+      args: [losowyKod(), nazwa, branza, nagroda, prog, limit, tlo, tekst, znak, ikona, czcionka, await obraz(`logo_${id}.png`, 'image/png'), await obraz(id === 'spokoj' ? 'k_masaz.webp' : `k_${id}.webp`, 'image/webp'), Date.now()] });
     const firmaId = Number(r.lastInsertRowid);
     for (const [rola, imie] of [['wlasciciel', 'Szef'], ['pracownik', 'Ola']] as const) { const login = `${id}-${imie.toLowerCase()}`; dane.push([login, await dodajKonto(db, { login, imie, rola, firmaId })]); }
   }

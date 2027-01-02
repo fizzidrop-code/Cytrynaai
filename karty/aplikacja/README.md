@@ -46,6 +46,8 @@ Adres `/wybor` pokazuje obecną stronę (`/`) i sześć propozycji. `/koncepcja-
 
 Zdjęcia są z domeny publicznej (CC0), te same źródła co w `../koncepcje/README.md`. Kroje Ysabeau, Unbounded, Onest, Anybody i Schibsted Grotesk mają licencję OFL.
 
+Wersja 5 po poprawkach (`/koncepcja-5b`) leży w `public/koncepcje/5b`. Zdjęcie masażu: [PD12M ac3318b4](https://pd12m.s3.us-west-2.amazonaws.com/images/ac3318b4-b497-5b1b-a814-1baa1e856fd8.jpeg), CC0, Wikimedia Commons.
+
 ## Przed startem w internecie
 
 - Hosting z HTTPS, `ADRES_STRONY` z prawdziwym adresem i baza, która nie znika po restarcie (`BAZA_URL`, `BAZA_TOKEN`).
